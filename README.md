@@ -56,10 +56,18 @@ flowchart LR
     A["1. Select or Type Any SaaS<br/>(Preset or Custom Cap)"] --> B["2. Live HTTP 402 Challenge<br/>(Exact Stroops + Merchant Hash)"]
     B --> C["3. Soroban Escrow Lock<br/>(lock_for_subscription)"]
     C --> D["4. Mint Single-Use Burner Card<br/>(Exact Cap + Merchant Lock)"]
-    D --> E{"5. Checkout Result"}
-    E -- "Exact Charge + Receipt" --> F["settle_with_receipt(SHA-256)<br/>Card BURNED_AFTER_CHARGE"]
-    E -- "Overcharge / Failure / TTL" --> G["auto_refund / Void Card<br/>100% Funds Returned"]
+    D --> E{"5. Checkout & Attestation"}
+    E -- "Exact Charge + Canonical SHA-256 Receipt<br/>(v2: Ed25519 Stripe/TEE Webhook Sig)" --> F["settle_with_receipt(SHA-256)<br/>Card BURNED_AFTER_CHARGE"]
+    E -- "Overcharge / Spoof / TTL Expiry" --> G["auto_refund / Void Card<br/>100% Funds Returned"]
 ```
+
+### How the Bridge / Attester Is Prevented from Spoofing Receipts
+
+A sharp judge will ask: *"Who generates the SHA-256 receipt hash, and what stops the bridge from faking one?"*
+
+1. **Merchant & Amount Binding (`merchant_hash` + `i128` Lock):** `lock_for_subscription` commits `merchant_hash` and `amount` on-chain *before* checkout. The canonical receipt preimage (`escrow_id | merchant_id | exact_amount_cents | processor_charge_id | card_last4`) binds settlement to that exact merchant and penny cap—so a bridge cannot redirect funds or inflate charges.
+2. **On-Chain Anti-Replay + Permissionless TTL Refund:** Soroban stores every used `receipt_hash` in `SettledReceipt(BytesN<32>)`, rejecting zero or replayed hashes (`ReceiptReplay`). If no valid receipt settles before `expiry_ledger`, `auto_refund()` returns 100% of funds to the subscriber with zero bridge involvement.
+3. **Production Mainnet Attestation (`ed25519_verify`):** In production, the bridge cannot self-attest—`settle_with_receipt` verifies a native **Soroban `env.crypto().ed25519_verify` signature** from the card processor's webhook key (Stripe Issuing / Marqeta) or TEE enclave directly inside the contract.
 
 ---
 

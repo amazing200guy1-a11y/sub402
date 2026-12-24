@@ -477,12 +477,13 @@
             <canvas id="receiptCanvas" width="540" height="230" style="width:100%; height:auto; margin-top:12px; border-radius:12px; border:1px solid var(--border-chamfer);"></canvas>
           </div>
           <div class="recessed-tray" style="padding:16px;">
-            <div class="field-label" style="margin-bottom:8px;">Fail-Closed Contract Guarantees (lib.rs)</div>
+            <div class="field-label" style="margin-bottom:8px;">Fail-Closed Contract Guarantees &amp; Anti-Spoofing (lib.rs)</div>
             <div class="mono" style="font-size:12px; line-height:1.9; color:var(--text-platinum);">
               1. Exact Lock: amount &gt; 0 &amp;&amp; ttl_ledgers &lt;= 17_280 (~24h)<br/>
               2. Receipt Gate: non-zero SHA-256 hash, single-use only<br/>
               3. Card Burn: ACTIVE_SINGLE_USE → BURNED_AFTER_CHARGE<br/>
-              4. Overcharge / Timeout: VOIDED_ON_FAILURE + AUTO_REFUND
+              4. Overcharge / Timeout: VOIDED_ON_FAILURE + AUTO_REFUND<br/>
+              5. Anti-Spoof Model: Canonical preimage binds merchant_hash + exact cap; v2 verifies Stripe/TEE Ed25519 webhook sig via Soroban ed25519_verify.
             </div>
           </div>
         </div>
