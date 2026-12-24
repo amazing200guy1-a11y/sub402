@@ -2,10 +2,10 @@
 
 > **Single-Use Burner Virtual Cards & Proof-of-Receipt Subscription Escrow on Stellar (`x402` + `@stellar/mpp` + Soroban).**
 
-Built for **Stellar Hacks: Full Orbit** on DoraHacks.
+Built from scratch during **Stellar Hacks: Full Orbit** on DoraHacks.
 
-- **Live Zero-Sleep Cockpit (Netlify):** [https://sub402-stellar.netlify.app](https://sub402-stellar.netlify.app)
-- **Live Soroban Testnet Contract ID:** [`CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG`](https://stellar.expert/explorer/testnet/contract/CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG)
+- **Live Zero-Sleep Cockpit & Edge `x402` API (Netlify):** [https://sub402-stellar.netlify.app](https://sub402-stellar.netlify.app)
+- **Live Soroban Testnet Contract ID (Protocol 30):** [`CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG`](https://stellar.expert/explorer/testnet/contract/CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG)
 - **WASM Upload TX:** [`e1cd713b1dd6fdb2a7fa40d911d52b8f38481e0124fe3645b0f36b609e81657d`](https://stellar.expert/explorer/testnet/tx/e1cd713b1dd6fdb2a7fa40d911d52b8f38481e0124fe3645b0f36b609e81657d)
 - **Contract Deploy TX:** [`f0d4564f6708467d8113b2bc991f51ead31df21126bdfad4a3706f79c6cfc247`](https://stellar.expert/explorer/testnet/tx/f0d4564f6708467d8113b2bc991f51ead31df21126bdfad4a3706f79c6cfc247)
 - **Live `lock_for_subscription` TX (Escrow #1):** [`fb36fb858b85355d0a55b26de0c4f3189693fe2fd10c95f2f2bc197d92d5bbd6`](https://stellar.expert/explorer/testnet/tx/fb36fb858b85355d0a55b26de0c4f3189693fe2fd10c95f2f2bc197d92d5bbd6)
@@ -19,14 +19,33 @@ Maya, a freelance developer, signs up for a "$20/mo" AI tool using her main debi
 
 **Sub402** fixes this at the protocol level:
 
-- **Without Sub402:** Your main card or agent wallet is exposed to silent recurring renewals and overcharges.
-- **With Sub402:** You lock the **exact** subscription amount in a **Soroban escrow**, mint a **merchant-locked, single-use burner card**, and release funds **only** when checkout returns a cryptographic **SHA-256 receipt hash**—then the card auto-destructs. If checkout fails or a merchant overcharges, the escrow auto-refunds.
+- **Without Sub402:** Your main debit card or raw agent wallet is exposed to silent recurring renewals and overcharges.
+- **With Sub402:** You lock the **exact** subscription amount in a **Soroban escrow**, mint a **merchant-locked, single-use burner card**, and release funds **only** when checkout returns a cryptographic **SHA-256 receipt hash**—then the card auto-destructs. If checkout fails or a merchant attempts an overcharge, the escrow auto-refunds.
 
 ---
 
-## Cockpit & Burner Vault Preview
+## Live Cockpit Walkthrough (3 Screens)
 
-![Sub402 Burner Card Vault](docs/screenshots/sub402-vault.jpg)
+| 1. Subscription Hub & Custom Burner Lock | 2. Single-Use Burner Card Vault | 3. On-Chain Escrow & Math Proof |
+| :---: | :---: | :---: |
+| ![Subscription Hub](docs/screenshots/sub402-hub.jpg) | ![Burner Card Vault](docs/screenshots/sub402-vault.jpg) | ![On-Chain Proof](docs/screenshots/sub402-proof.jpg) |
+
+---
+
+## Why Sub402 Beats Existing Solutions
+
+| Solution | Custody / Lock | Proof-of-Receipt | Recurring Drain Protection | Agent / `x402` Native |
+| --- | --- | --- | --- | --- |
+| **Privacy.com / Bank Virtual Cards** | Custodial bank KYC | None | Manual card pause | No (`x402` incompatible) |
+| **Cards402** | Funds leave immediately | None on-chain | Spend cap only | Yes |
+| **OrbitGuard / Policy Firewalls** | Pre-tx spending cap | None | Blocks over-cap txs | Yes |
+| **Sub402 (This Project)** | **Soroban Escrow Lock (`i128`)** | **On-chain SHA-256 Anti-Replay** | **Auto-burns after 1 charge** | **Yes (`HTTP 402` + `@stellar/mpp`)** |
+
+---
+
+## Why It Needs Stellar & Soroban
+
+Protecting a **$9.99 Uber One** or **$20.00 ChatGPT Plus** subscription with an on-chain escrow only works if settlement costs fractions of a cent (`~$0.00001`) and finalizes in `~5 seconds`. On high-fee chains, gas eats the entire subscription budget. Stellar Protocol 30 ("Bell") + Soroban makes micro-escrow + cryptographic receipt settlement economically invisible.
 
 ---
 
@@ -34,7 +53,7 @@ Maya, a freelance developer, signs up for a "$20/mo" AI tool using her main debi
 
 ```mermaid
 flowchart LR
-    A["1. Select Subscription<br/>(ChatGPT Plus / Netflix / Uber One)"] --> B["2. HTTP 402 x402 Challenge<br/>(Exact Stroops + Merchant Hash)"]
+    A["1. Select or Type Any SaaS<br/>(Preset or Custom Cap)"] --> B["2. Live HTTP 402 Challenge<br/>(Exact Stroops + Merchant Hash)"]
     B --> C["3. Soroban Escrow Lock<br/>(lock_for_subscription)"]
     C --> D["4. Mint Single-Use Burner Card<br/>(Exact Cap + Merchant Lock)"]
     D --> E{"5. Checkout Result"}
@@ -75,7 +94,7 @@ const receipt = await executeBurnerCheckout({ card, escrowId: 'esc_1', merchantI
 | **Soroban Escrow (`i128` + TTL)** | Deployed & invoked on Stellar Testnet (`CDDEL6K3...7OFG`) | Mainnet deploy + multi-token SAC allowlist |
 | **Proof-of-Receipt Anti-Replay** | On-chain `SettledReceipt(BytesN<32>)` + live TX `599bcbfd...` | Hardware-attested merchant webhook signatures |
 | **Single-Use Burner Cards** | Exact-cap, merchant-locked card burn + Stripe Test-Mode | Live Stripe Issuing / Marqeta single-use PANs |
-| **HTTP 402 (`x402` + `@stellar/mpp`)** | Full 402 challenge/settle gateway + `7/7` automated tests | Published npm `@sub402/mpp-client` + MCP server |
+| **HTTP 402 (`x402` + `@stellar/mpp`)** | Live Netlify Functions `402`/`200` API + `8/8` automated tests | Published npm `@sub402/mpp-client` + MCP server |
 
 ---
 
