@@ -1,0 +1,28 @@
+name: Deploy Sub402 Escrow to Stellar Testnet
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-testnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Install Stellar CLI v30.1.0
+        run: |
+          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin
+          stellar --version
+      - name: Build Soroban WASM
+        run: stellar contract build --manifest-path contracts/sub402_escrow/Cargo.toml
+      - name: Fund Ephemeral Testnet Deployer & Deploy Contract
+        run: |
+          stellar keys generate sub402_deployer --network testnet --fund
+          CONTRACT_ID=$(stellar contract deploy \
+            --wasm contracts/sub402_escrow/target/wasm32v1-none/release/sub402_escrow.wasm \
+            --source-account sub402_deployer \
+            --network testnet)
+          echo "LIVE_TESTNET_CONTRACT_ID=$CONTRACT_ID"
+          echo "Explorer: https://stellar.expert/explorer/testnet/contract/$CONTRACT_ID"

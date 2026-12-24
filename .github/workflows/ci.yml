@@ -15,10 +15,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32v1-none
+      - name: Install Stellar CLI v30.1.0
+        run: |
+          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin
+          stellar --version
       - name: Run cargo test
         run: cargo test --manifest-path contracts/sub402_escrow/Cargo.toml
       - name: Build Soroban WASM
-        run: cargo build --manifest-path contracts/sub402_escrow/Cargo.toml --target wasm32v1-none --release
+        run: stellar contract build --manifest-path contracts/sub402_escrow/Cargo.toml
 
   typescript-gateway:
     name: TypeScript x402 & Card Issuer Tests
