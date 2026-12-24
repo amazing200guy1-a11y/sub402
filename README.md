@@ -46,14 +46,14 @@ flowchart LR
 
 ## 3-Line `curl` & TypeScript Drop-In
 
-### Test HTTP 402 Challenge & Settlement via `curl`
+### Test Live Production HTTP 402 Challenge & Settlement via `curl`
 
 ```bash
-# 1. Request subscription -> receives HTTP 402 Payment Required + exact stroops quote
-curl -i -X POST http://127.0.0.1:4020/api/subscribe -H "Content-Type: application/json" -d '{"merchantId":"openai_chatgpt_plus"}'
+# 1. Request subscription -> receives real HTTP 402 Payment Required + exact stroops quote
+curl -i -X POST https://sub402-stellar.netlify.app/api/subscribe -H "Content-Type: application/json" -d '{"merchantId":"openai_chatgpt_plus"}'
 
 # 2. Submit proof -> mints single-use burner card, settles SHA-256 receipt, and burns card
-curl -s -X POST http://127.0.0.1:4020/api/subscribe -H "Content-Type: application/json" -H "X-Payment-Proof: testnet-proof" -d '{"merchantId":"openai_chatgpt_plus"}'
+curl -s -X POST https://sub402-stellar.netlify.app/api/subscribe -H "Content-Type: application/json" -H "X-Payment-Proof: testnet-proof" -d '{"merchantName":"Cursor Pro","amountCents":2000}'
 ```
 
 ### TypeScript Drop-In (`src/card_issuer.ts`)
