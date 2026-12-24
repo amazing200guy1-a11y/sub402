@@ -467,11 +467,12 @@
         <div class="grid-2">
           <div class="recessed-tray" style="padding:16px;">
             <label class="field-label" style="display:block; margin-bottom:8px;">Test Subscription Cap (USD Cents)</label>
-            <div style="display:flex; gap:8px;">
-              <input id="calcCents" class="titanium-input" type="number" value="2000" min="1" style="flex:1;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="calcCents" class="titanium-input" type="number" value="2000" min="1" style="flex:1; min-width:120px;" />
               <button id="calcBtn" class="btn btn-platinum">Verify</button>
+              <button id="downloadProofBtn" class="btn">Download Proof (.json)</button>
             </div>
-            <div id="calcOut" class="mono" style="font-size:12px; color:var(--ok-text); margin-top:10px;"></div>
+            <div id="calcOut" class="mono" style="font-size:12px; color:var(--ok-text); margin-top:10px; line-height:1.7;"></div>
           </div>
           <div class="recessed-tray" style="padding:16px;">
             <div class="field-label" style="margin-bottom:8px;">Fail-Closed Contract Guarantees (lib.rs)</div>
@@ -763,11 +764,19 @@
       if (!agentBtn.contains(e.target)) pauseForJudge();
     });
 
+    async function typeInto(el, text) {
+      if (!el) return;
+      el.value = '';
+      for (const ch of text) {
+        if (!agentRunning) return;
+        el.value += ch;
+        await new Promise(r => setTimeout(r, 45));
+      }
+    }
+
     async function runAutonomousBotLoop() {
       if (agentRunning) return;
-      // Switch to Subscription Hub so all targets are visible
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-screen') === 'hub'));
-      ['hub', 'vault', 'proof'].forEach((s) => document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== 'hub'));
+      document.querySelector('[data-screen="hub"]')?.click();
 
       agentRunning = true;
       agentBtn.classList.add('on');
@@ -775,31 +784,62 @@
       agentPill.className = 'status-pill ok';
       agentPill.textContent = 'AUTO-FOLLOW: ON';
 
-      const tour = [
-        { id: 'openai_chatgpt_plus', name: 'ChatGPT Plus', rogue: false },
-        { id: 'netflix_standard', name: 'Netflix Standard', rogue: true },
-      ];
+      // 1. Type into Custom Burner Lock & click Mint & Lock
+      const merchantInput = document.getElementById('customMerchant');
+      const usdInput = document.getElementById('customUsd');
+      const mintBtn = document.getElementById('customPayBtn');
 
-      for (const step of tour) {
+      moveBotTo(merchantInput, 'Typing merchant: Cursor Pro');
+      await new Promise(r => setTimeout(r, 550));
+      if (!agentRunning) return;
+      await typeInto(merchantInput, 'Cursor Pro');
+
+      moveBotTo(usdInput, 'Setting exact cap: $20.00');
+      await new Promise(r => setTimeout(r, 450));
+      if (!agentRunning) return;
+      await typeInto(usdInput, '20.00');
+
+      moveBotTo(mintBtn, 'Clicking Mint & Lock Custom Card', true);
+      await new Promise(r => setTimeout(r, 550));
+      if (!agentRunning) return;
+      mintBtn?.click();
+      await new Promise(r => setTimeout(r, 1400));
+      if (!agentRunning) return;
+
+      // 2. Switch to Burner Vault & test Replay Attack on the newly minted card
+      const vaultTab = document.querySelector('[data-screen="vault"]');
+      moveBotTo(vaultTab, 'Opening Burner Vault', true);
+      await new Promise(r => setTimeout(r, 650));
+      if (!agentRunning) return;
+      vaultTab?.click();
+      await new Promise(r => setTimeout(r, 500));
+      if (!agentRunning) return;
+
+      const replayBtn = document.querySelector('#vaultList [data-replay="0"]');
+      if (replayBtn) {
+        moveBotTo(replayBtn, 'Testing Recurring Replay Block', true);
+        await new Promise(r => setTimeout(r, 650));
         if (!agentRunning) return;
-        const card = document.getElementById(`sub-${step.id}`);
-        const payBtn = card?.querySelector('[data-pay]');
-        moveBotTo(card, `Sub402 Bot · Scanning ${step.name}`);
-        if (card) card.style.borderColor = 'var(--border-active)';
-        await new Promise(r => setTimeout(r, 700));
-        if (!agentRunning) return;
-
-        moveBotTo(step.rogue ? document.getElementById('stressBtn') : payBtn, step.rogue ? 'Sub402 Bot · 5x Rogue Guard' : `Sub402 Bot · Clicking x402`, true);
-        await new Promise(r => setTimeout(r, 550));
-        if (!agentRunning) return;
-
-        await executeFlow(step.id, step.rogue);
-        if (card) card.style.borderColor = '';
-
-        const pipeEnd = document.querySelector('[data-pipe="5"]');
-        moveBotTo(pipeEnd, step.rogue ? 'Sub402 Bot · Auto-Refunded' : 'Sub402 Bot · Card Burned');
+        replayBtn.click();
         await new Promise(r => setTimeout(r, 700));
       }
+      if (!agentRunning) return;
+
+      // 3. Switch to Math & Testnet Proof & verify
+      const proofTab = document.querySelector('[data-screen="proof"]');
+      moveBotTo(proofTab, 'Opening On-Chain & Math Proof', true);
+      await new Promise(r => setTimeout(r, 650));
+      if (!agentRunning) return;
+      proofTab?.click();
+      await new Promise(r => setTimeout(r, 500));
+      if (!agentRunning) return;
+
+      const calcBtn = document.getElementById('calcBtn');
+      moveBotTo(calcBtn, 'Verifying Stroop & SHA-256 Proof', true);
+      await new Promise(r => setTimeout(r, 600));
+      if (!agentRunning) return;
+      calcBtn?.click();
+      await new Promise(r => setTimeout(r, 800));
 
       agentRunning = false;
       agentBtn.classList.remove('on');
@@ -830,17 +870,46 @@
       });
     });
 
+    let lastProofObject = null;
+
     async function runCalc() {
       const cents = Number(document.getElementById('calcCents').value || 0);
       if (!Number.isInteger(cents) || cents <= 0) {
         document.getElementById('calcOut').textContent = 'FAIL-CLOSED: Amount must be a positive integer.';
+        lastProofObject = null;
         return;
       }
       const stroops = BigInt(cents) * 100000n;
       const hash = await sha256HexClient(`verify:${cents}:${CONTRACT_ID}`);
-      document.getElementById('calcOut').textContent = `PASS: ${stroops} stroops (i128) | SHA-256: ${hash.slice(0, 24)}...`;
+      lastProofObject = {
+        protocol: 'sub402-soroban-proof/v1',
+        contractId: CONTRACT_ID,
+        network: 'Stellar Testnet',
+        latestLedger,
+        amountUsd: `$${(cents / 100).toFixed(2)}`,
+        amountCents: cents,
+        amountStroopsI128: stroops.toString(),
+        ttlLedgersMax: 17280,
+        sha256Digest: hash,
+        verifiedAt: new Date().toISOString(),
+      };
+      document.getElementById('calcOut').innerHTML =
+        `PASS · $${(cents / 100).toFixed(2)} = <strong>${stroops} stroops (i128)</strong><br/>SHA-256: ${hash}`;
     }
+
     document.getElementById('calcBtn').addEventListener('click', runCalc);
+    document.getElementById('downloadProofBtn').addEventListener('click', async () => {
+      if (!lastProofObject) await runCalc();
+      if (!lastProofObject) return;
+      const blob = new Blob([JSON.stringify(lastProofObject, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sub402-proof-${lastProofObject.amountCents}c.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      log(`Downloaded cryptographic proof JSON (${lastProofObject.amountUsd})`, 'OK');
+    });
 
     document.getElementById('customPayBtn').addEventListener('click', () => {
       const name = String(document.getElementById('customMerchant').value || '').trim();
