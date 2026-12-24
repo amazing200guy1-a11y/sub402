@@ -148,7 +148,43 @@ export default async (req) => {
       });
     }
 
-    const receiptId = `ch_test_${randomBytes(8).toString('hex')}`;
+    let mode = 'STRIPE_TEST_SANDBOX_SIM';
+    let receiptId = `ch_test_${randomBytes(8).toString('hex')}`;
+    let stripeReceiptUrl = `https://dashboard.stripe.com/test/payments/${receiptId}`;
+
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    if (stripeKey && stripeKey.startsWith('sk_test_')) {
+      try {
+        const form = new URLSearchParams({
+          amount: String(item.amountCents),
+          currency: 'usd',
+          payment_method: 'pm_card_visa',
+          confirm: 'true',
+          'automatic_payment_methods[enabled]': 'true',
+          'automatic_payment_methods[allow_redirects]': 'never',
+          description: `Sub402 ${item.name} (${escrowId})`,
+        });
+        const stripeRes = await fetch('https://api.stripe.com/v1/payment_intents', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${stripeKey}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: form,
+        });
+        if (stripeRes.ok) {
+          const pi = await stripeRes.json();
+          if (pi.id) {
+            mode = 'STRIPE_TEST_LIVE';
+            receiptId = pi.id;
+            stripeReceiptUrl = `https://dashboard.stripe.com/test/payments/${pi.id}`;
+          }
+        }
+      } catch {
+        // Fall back cleanly to deterministic test-mode sandbox receipt
+      }
+    }
+
     const receiptHashHex = sha256Hex(`${escrowId}|${item.merchantId}|${item.amountCents}|${receiptId}|${last4}`);
     return jsonResp(200, {
       protocol: 'stellar-x402-mpp/v1',
@@ -163,8 +199,9 @@ export default async (req) => {
         merchantId: item.merchantId,
         merchantName: item.name,
         amountCents: item.amountCents,
+        mode,
         settled: true,
-        stripeReceiptUrl: `https://dashboard.stripe.com/test/payments/${receiptId}`,
+        stripeReceiptUrl,
         receiptHashHex,
       },
     });
