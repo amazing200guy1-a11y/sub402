@@ -1,0 +1,21 @@
+{
+  "name": "sub402",
+  "version": "0.1.0",
+  "description": "Single-Use Burner Virtual Cards & Proof-of-Receipt Subscription Escrow on Stellar (x402 + @stellar/mpp + Soroban)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "start": "tsx src/x402_server.ts",
+    "test": "tsx --test tests/sub402.test.ts",
+    "verify:judge": "node scripts/verify-judge.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
