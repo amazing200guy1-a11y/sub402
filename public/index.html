@@ -466,17 +466,19 @@
         <div style="font-size:12px; color:var(--text-slate); margin-bottom:14px;">Every dollar cap converts to exact 7-decimal Stellar stroops (zero floating-point drift) and locks behind a one-time SHA-256 receipt hash.</div>
         <div class="grid-2">
           <div class="recessed-tray" style="padding:16px;">
-            <label class="field-label" style="display:block; margin-bottom:8px;">Test Subscription Cap (USD Cents)</label>
+            <label class="field-label" style="display:block; margin-bottom:8px;">Test Any Subscription Amount (USD)</label>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input id="calcCents" class="titanium-input" type="number" value="2000" min="1" style="flex:1; min-width:120px;" />
+              <input id="calcUsd" class="titanium-input" type="number" step="0.01" min="0.01" value="20.00" style="flex:1; min-width:120px;" />
               <button id="calcBtn" class="btn btn-platinum">Verify</button>
-              <button id="downloadProofBtn" class="btn">Download Proof (.json)</button>
+              <button id="downloadPngBtn" class="btn">Download Receipt (.png)</button>
+              <button id="downloadProofBtn" class="btn">JSON</button>
             </div>
             <div id="calcOut" class="mono" style="font-size:12px; color:var(--ok-text); margin-top:10px; line-height:1.7;"></div>
+            <canvas id="receiptCanvas" width="540" height="230" style="width:100%; height:auto; margin-top:12px; border-radius:12px; border:1px solid var(--border-chamfer);"></canvas>
           </div>
           <div class="recessed-tray" style="padding:16px;">
             <div class="field-label" style="margin-bottom:8px;">Fail-Closed Contract Guarantees (lib.rs)</div>
-            <div class="mono" style="font-size:12px; line-height:1.8; color:var(--text-platinum);">
+            <div class="mono" style="font-size:12px; line-height:1.9; color:var(--text-platinum);">
               1. Exact Lock: amount &gt; 0 &amp;&amp; ttl_ledgers &lt;= 17_280 (~24h)<br/>
               2. Receipt Gate: non-zero SHA-256 hash, single-use only<br/>
               3. Card Burn: ACTIVE_SINGLE_USE → BURNED_AFTER_CHARGE<br/>
@@ -872,10 +874,55 @@
 
     let lastProofObject = null;
 
+    function drawProofCanvas(proof) {
+      const canvas = document.getElementById('receiptCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#1D2533');
+      grad.addColorStop(1, '#0B0F17');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(200, 220, 240, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 18px Outfit, sans-serif';
+      ctx.fillText('Sub402 · Proof-of-Receipt Certificate', 22, 34);
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.fillText('VERIFIED · FAIL-CLOSED', w - 185, 34);
+
+      ctx.strokeStyle = 'rgba(200, 220, 240, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(22, 50);
+      ctx.lineTo(w - 22, 50);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText(`AMOUNT LOCKED:   ${proof.amountUsd} (${proof.amountCents} cents)`, 22, 80);
+      ctx.fillText(`STELLAR STROOPS: ${proof.amountStroopsI128} (i128 exact)`, 22, 104);
+      ctx.fillText(`TESTNET LEDGER:  #${proof.latestLedger} (Protocol 30)`, 22, 128);
+      ctx.fillText(`CONTRACT ID:     ${proof.contractId.slice(0, 28)}...`, 22, 152);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillText(`SHA-256 DIGEST:  ${proof.sha256Digest.slice(0, 32)}...`, 22, 180);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillText(`Issued ${proof.verifiedAt} · sub402-stellar.netlify.app`, 22, 210);
+    }
+
     async function runCalc() {
-      const cents = Number(document.getElementById('calcCents').value || 0);
-      if (!Number.isInteger(cents) || cents <= 0) {
-        document.getElementById('calcOut').textContent = 'FAIL-CLOSED: Amount must be a positive integer.';
+      const usdVal = Number(document.getElementById('calcUsd').value || 0);
+      const cents = Math.round(usdVal * 100);
+      if (!Number.isFinite(usdVal) || !Number.isInteger(cents) || cents <= 0) {
+        document.getElementById('calcOut').textContent = 'FAIL-CLOSED: Enter a positive USD amount (e.g. 20.00).';
         lastProofObject = null;
         return;
       }
@@ -895,9 +942,21 @@
       };
       document.getElementById('calcOut').innerHTML =
         `PASS · $${(cents / 100).toFixed(2)} = <strong>${stroops} stroops (i128)</strong><br/>SHA-256: ${hash}`;
+      drawProofCanvas(lastProofObject);
     }
 
     document.getElementById('calcBtn').addEventListener('click', runCalc);
+    document.getElementById('calcUsd').addEventListener('input', runCalc);
+    document.getElementById('downloadPngBtn').addEventListener('click', async () => {
+      if (!lastProofObject) await runCalc();
+      if (!lastProofObject) return;
+      const canvas = document.getElementById('receiptCanvas');
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `sub402-receipt-${lastProofObject.amountCents}c.png`;
+      a.click();
+      log(`Downloaded visual PNG receipt (${lastProofObject.amountUsd})`, 'OK');
+    });
     document.getElementById('downloadProofBtn').addEventListener('click', async () => {
       if (!lastProofObject) await runCalc();
       if (!lastProofObject) return;
