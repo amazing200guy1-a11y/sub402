@@ -270,10 +270,11 @@
       const last4 = String(1000 + Math.floor(Math.random() * 9000));
       const attemptedCents = simulateRogueOvercharge ? item.amountCents * 5 : item.amountCents;
 
+      const CONTRACT_ID = 'CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG';
       if (simulateRogueOvercharge) {
         renderReceipt({
           escrowStatus: 'AUTO_REFUNDED',
-          stellarExplorerUrl: `https://stellar.expert/explorer/testnet/ledger/${latestLedger}`,
+          stellarExplorerUrl: `https://stellar.expert/explorer/testnet/contract/${CONTRACT_ID}`,
           card: { cardId: `sub402_card_${last4}`, last4, status: 'VOIDED_ON_FAILURE' },
           receipt: {
             merchantName: item.name,
@@ -290,7 +291,7 @@
       const receiptHashHex = await sha256HexClient(`${escrowId}|${item.merchantId}|${item.amountCents}|${receiptId}|${last4}`);
       renderReceipt({
         escrowStatus: 'SETTLED_WITH_RECEIPT',
-        stellarExplorerUrl: `https://stellar.expert/explorer/testnet/ledger/${latestLedger}`,
+        stellarExplorerUrl: `https://stellar.expert/explorer/testnet/contract/${CONTRACT_ID}`,
         card: { cardId: `sub402_card_${last4}`, last4, status: 'BURNED_AFTER_CHARGE' },
         receipt: {
           receiptId,

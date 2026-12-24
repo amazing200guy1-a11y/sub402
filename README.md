@@ -4,6 +4,11 @@
 
 Built for **Stellar Hacks: Full Orbit** on DoraHacks.
 
+- **Live Zero-Sleep Cockpit:** https://amazing200guy1-a11y.github.io/sub402/
+- **Live Soroban Testnet Contract ID:** [`CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG`](https://stellar.expert/explorer/testnet/contract/CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG)
+- **WASM Upload TX:** [`e1cd713b...657d`](https://stellar.expert/explorer/testnet/tx/e1cd713b1dd6fdb2a7fa40d911d52b8f38481e0124fe3645b0f36b609e81657d)
+- **Contract Deploy TX:** [`f0d4564f...c247`](https://stellar.expert/explorer/testnet/tx/f0d4564f6708467d8113b2bc991f51ead31df21126bdfad4a3706f79c6cfc247)
+
 ---
 
 ## The Problem in 10 Seconds

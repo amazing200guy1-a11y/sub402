@@ -17,7 +17,8 @@ export interface StellarNetworkSnapshot {
 const HORIZON_TESTNET = 'https://horizon-testnet.stellar.org';
 const SOROBAN_RPC_TESTNET = 'https://soroban-testnet.stellar.org';
 const DEFAULT_CONTRACT_ID =
-  process.env.SUB402_CONTRACT_ID || 'CDUMMY_DEPLOY_ON_TESTNET_PENDING';
+  process.env.SUB402_CONTRACT_ID ||
+  'CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG';
 
 const CACHED_SNAPSHOT: StellarNetworkSnapshot = {
   network: 'Stellar Testnet',

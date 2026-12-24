@@ -16,6 +16,8 @@ Sub402 stops silent recurring subscription drains and prompt-injected AI agent o
 ## Key Links
 - **GitHub Repository:** https://github.com/amazing200guy1-a11y/sub402
 - **Live Zero-Sleep Cockpit (GitHub Pages):** https://amazing200guy1-a11y.github.io/sub402/
+- **Live Stellar Testnet Contract ID:** `CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG` ([Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG))
+- **Contract Deploy TX:** https://stellar.expert/explorer/testnet/tx/f0d4564f6708467d8113b2bc991f51ead31df21126bdfad4a3706f79c6cfc247
 - **Zero-Key Judge Verification:** `npm install && npm run check && npm test && npm run verify:judge`
 
 ## What Makes Sub402 10x Different

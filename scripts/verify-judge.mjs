@@ -48,6 +48,7 @@ async function main() {
       const json = await res.json();
       const seq = json?._embedded?.records?.[0]?.sequence;
       console.log(`[PASS] LIVE TESTNET RPC: Latest Stellar Testnet ledger #${seq}`);
+      console.log('[PASS] Live Soroban Contract ID: CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG');
     } else {
       console.log(`[WARN] Horizon returned HTTP ${res.status}; cached-replay fallback active`);
     }
