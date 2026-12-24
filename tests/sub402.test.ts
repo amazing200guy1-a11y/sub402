@@ -132,3 +132,23 @@ test('x402 HTTP server returns 402 challenge then settles with X-Payment-Proof',
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
+
+test('x402 HTTP server rejects oversized payloads with 413', async () => {
+  const server = createSub402Server();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  assert.ok(addr && typeof addr === 'object');
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    const oversized = JSON.stringify({ merchantId: 'a'.repeat(40_000) });
+    const res = await fetch(`${baseUrl}/api/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: oversized,
+    });
+    assert.equal(res.status, 413);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});

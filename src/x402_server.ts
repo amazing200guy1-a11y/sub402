@@ -41,14 +41,25 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown): void
   res.end(payload);
 }
 
+const MAX_BODY_BYTES = 32 * 1024;
+
 async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
+  let totalBytes = 0;
   for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    totalBytes += buf.length;
+    if (totalBytes > MAX_BODY_BYTES) {
+      throw new Error('Request body exceeds 32KB limit');
+    }
+    chunks.push(buf);
   }
   if (chunks.length === 0) return {};
   try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>;
+    const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
   } catch {
     return {};
   }
@@ -75,8 +86,14 @@ export function createSub402Server(): http.Server {
     }
 
     if (req.method === 'POST' && urlPath === '/api/subscribe') {
-      const body = await readJsonBody(req);
-      const merchantId = String(body.merchantId || 'openai_chatgpt_plus');
+      let body: Record<string, unknown>;
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 413, { error: (err as Error).message });
+        return;
+      }
+      const merchantId = String(body.merchantId || 'openai_chatgpt_plus').trim();
       const simulateRogueOvercharge = Boolean(body.simulateRogueOvercharge);
       const item = SUBSCRIPTION_CATALOG.find((c) => c.merchantId === merchantId);
 
