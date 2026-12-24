@@ -1,0 +1,12 @@
+# Sub402
+
+> Single-Use Burner Virtual Cards & Proof-of-Receipt Subscription Escrow on Stellar (x402 + @stellar/mpp + Soroban).
+
+## Key Paths
+- [README.md](README.md): Problem story, architecture, Testnet contract IDs, and judge quickstart.
+- [AGENTS.md](AGENTS.md): Repository conventions, build/test commands, and safety invariants.
+- [contracts/sub402_escrow/src/lib.rs](contracts/sub402_escrow/src/lib.rs): Soroban Rust escrow contract (`lock_for_subscription`, `settle_with_receipt`, `auto_refund`).
+- [src/x402_server.ts](src/x402_server.ts): HTTP 402 Payment Required gateway with Stellar Testnet settlement.
+- [src/card_issuer.ts](src/card_issuer.ts): Exact-amount, merchant-locked single-use burner card issuer + Stripe Test-Mode checkout.
+- [public/index.html](public/index.html): Sculpted Gunmetal Titanium UI with Autonomous Ghost-Cursor Mascot.
+- [scripts/verify-judge.mjs](scripts/verify-judge.mjs): Zero-key CLI judge verification (`npm run verify:judge`).
