@@ -243,9 +243,10 @@
     .ghost-bot {
       position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
       display: flex; align-items: center; gap: 9px;
+      opacity: 0;
       transform: translate(36px, 140px);
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      will-change: transform, opacity;
     }
     .ghost-click-ring {
       position: absolute; left: 19px; top: 1px; width: 14px; height: 14px;
@@ -461,11 +462,11 @@
     <!-- SCREEN 3: MATH & TESTNET PROOF -->
     <section id="screen-proof" class="hidden">
       <div class="titanium-card panel-pad">
-        <div style="font-size:16px; font-weight:700; margin-bottom:4px;">Soroban i128 Fixed-Point &amp; SHA-256 Verification Lab</div>
-        <div style="font-size:12px; color:var(--text-slate); margin-bottom:14px;">Deterministic stroop math (cents * 100,000), checked ledger TTL bounds, and anti-replay receipt hashing.</div>
+        <div style="font-size:16px; font-weight:700; margin-bottom:4px;">Exact Penny-to-Stroop Lock &amp; Anti-Replay Proof</div>
+        <div style="font-size:12px; color:var(--text-slate); margin-bottom:14px;">Every dollar cap converts to exact 7-decimal Stellar stroops (zero floating-point drift) and locks behind a one-time SHA-256 receipt hash.</div>
         <div class="grid-2">
           <div class="recessed-tray" style="padding:16px;">
-            <label class="field-label" style="display:block; margin-bottom:8px;">Test Amount (USD Cents)</label>
+            <label class="field-label" style="display:block; margin-bottom:8px;">Test Subscription Cap (USD Cents)</label>
             <div style="display:flex; gap:8px;">
               <input id="calcCents" class="titanium-input" type="number" value="2000" min="1" style="flex:1;" />
               <button id="calcBtn" class="btn btn-platinum">Verify</button>
@@ -473,12 +474,12 @@
             <div id="calcOut" class="mono" style="font-size:12px; color:var(--ok-text); margin-top:10px;"></div>
           </div>
           <div class="recessed-tray" style="padding:16px;">
-            <div class="field-label" style="margin-bottom:8px;">Contract Invariants (lib.rs)</div>
+            <div class="field-label" style="margin-bottom:8px;">Fail-Closed Contract Guarantees (lib.rs)</div>
             <div class="mono" style="font-size:12px; line-height:1.8; color:var(--text-platinum);">
-              1. amount &gt; 0 &amp;&amp; 0 &lt; ttl_ledgers &lt;= 17_280<br/>
-              2. receipt_hash != [0; 32] &amp;&amp; !SettledReceipt.has(hash)<br/>
-              3. card: ACTIVE_SINGLE_USE → BURNED_AFTER_CHARGE<br/>
-              4. overcharge/mismatch → VOIDED_ON_FAILURE + AUTO_REFUND
+              1. Exact Lock: amount &gt; 0 &amp;&amp; ttl_ledgers &lt;= 17_280 (~24h)<br/>
+              2. Receipt Gate: non-zero SHA-256 hash, single-use only<br/>
+              3. Card Burn: ACTIVE_SINGLE_USE → BURNED_AFTER_CHARGE<br/>
+              4. Overcharge / Timeout: VOIDED_ON_FAILURE + AUTO_REFUND
             </div>
           </div>
         </div>
@@ -724,16 +725,7 @@
     }
 
     function dockBot() {
-      const anchor = document.getElementById('agentPill');
-      if (!anchor) return;
-      const r = anchor.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) {
-        ghostBot.style.opacity = '0';
-        return;
-      }
-      ghostBot.style.opacity = '1';
-      ghostBot.style.transform = `translate(${Math.max(12, r.left - 180)}px, ${Math.max(12, r.top - 4)}px)`;
-      ghostLabel.textContent = 'Sub402 Bot · Docked';
+      ghostBot.style.opacity = '0';
     }
 
     function moveBotTo(el, labelText, doClick = false) {
@@ -744,8 +736,8 @@
         return;
       }
       ghostBot.style.opacity = '1';
-      const x = Math.max(12, Math.min(window.innerWidth - 230, r.left + r.width * 0.5 - 20));
-      const y = Math.max(12, Math.min(window.innerHeight - 70, r.top + r.height * 0.5 - 12));
+      const x = Math.max(12, Math.min(window.innerWidth - 250, r.left + r.width - 140));
+      const y = Math.max(12, Math.min(window.innerHeight - 60, r.top + r.height - 14));
       ghostBot.style.transform = `translate(${x}px, ${y}px)`;
       ghostLabel.textContent = labelText;
       if (doClick) {
@@ -763,7 +755,7 @@
         agentBtnLabel.textContent = 'RESUME AGENT';
         agentPill.className = 'status-pill warn';
         agentPill.textContent = 'JUDGE IN CONTROL';
-        ghostLabel.textContent = 'Sub402 Bot · Paused (Judge)';
+        ghostBot.style.opacity = '0';
       }
     }
 
