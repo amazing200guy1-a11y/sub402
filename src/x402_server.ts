@@ -93,12 +93,39 @@ export function createSub402Server(): http.Server {
         sendJson(res, 413, { error: (err as Error).message });
         return;
       }
-      const merchantId = String(body.merchantId || 'openai_chatgpt_plus').trim();
+      const merchantId = String(body.merchantId || '').trim();
       const simulateRogueOvercharge = Boolean(body.simulateRogueOvercharge);
-      const item = SUBSCRIPTION_CATALOG.find((c) => c.merchantId === merchantId);
+      let item = SUBSCRIPTION_CATALOG.find((c) => c.merchantId === merchantId);
 
       if (!item) {
-        sendJson(res, 404, { error: `Unknown subscription merchantId: ${merchantId}` });
+        const customName =
+          typeof body.merchantName === 'string' ? body.merchantName.trim().slice(0, 64) : '';
+        const customCents = Number(body.amountCents);
+        if (
+          customName &&
+          Number.isInteger(customCents) &&
+          customCents > 0 &&
+          customCents <= 1_000_000
+        ) {
+          item = {
+            merchantId:
+              customName
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_|_$/g, '') || 'custom_saas',
+            name: customName,
+            plan: 'Custom Single-Use Cap',
+            amountCents: customCents,
+            billingCycle: 'Single-Use Burner Escrow',
+            category: 'Custom',
+          };
+        }
+      }
+
+      if (!item) {
+        sendJson(res, 400, {
+          error: 'Provide a valid preset merchantId or custom merchantName + positive integer amountCents',
+        });
         return;
       }
 

@@ -133,6 +133,32 @@ test('x402 HTTP server returns 402 challenge then settles with X-Payment-Proof',
   }
 });
 
+test('x402 HTTP server supports custom merchantName and exact amountCents', async () => {
+  const server = createSub402Server();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  assert.ok(addr && typeof addr === 'object');
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    const res402 = await fetch(`${baseUrl}/api/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ merchantName: 'Cursor Pro', amountCents: 2000 }),
+    });
+    assert.equal(res402.status, 402);
+
+    const badRes = await fetch(`${baseUrl}/api/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ merchantName: 'Cursor Pro', amountCents: -50 }),
+    });
+    assert.equal(badRes.status, 400);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
 test('x402 HTTP server rejects oversized payloads with 413', async () => {
   const server = createSub402Server();
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -148,6 +174,32 @@ test('x402 HTTP server rejects oversized payloads with 413', async () => {
       body: oversized,
     });
     assert.equal(res.status, 413);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
+test('x402 HTTP server supports custom merchantName and exact amountCents', async () => {
+  const server = createSub402Server();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  assert.ok(addr && typeof addr === 'object');
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    const res402 = await fetch(`${baseUrl}/api/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ merchantName: 'Cursor Pro', amountCents: 2000 }),
+    });
+    assert.equal(res402.status, 402);
+
+    const badRes = await fetch(`${baseUrl}/api/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ merchantName: 'Cursor Pro', amountCents: -50 }),
+    });
+    assert.equal(badRes.status, 400);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
