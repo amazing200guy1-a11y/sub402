@@ -3,197 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sub402 — Single-Use Burner Cards &amp; Soroban Escrow</title>
+  <title>Sub402 · Single-Use Burner Cards &amp; Soroban Escrow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #06090F;
-      --surface: #0D121B;
-      --surface-2: #121824;
-      --surface-3: #171F2E;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.18);
-      --border-active: rgba(255, 255, 255, 0.34);
+      --bg: #04070D;
+      --bg-secondary: #080C14;
+
+      /* Sculpted Gunmetal Titanium Stack */
+      --bg-gunmetal: linear-gradient(180deg, #232C3B 0%, #171E2A 48%, #0F131C 100%);
+      --bg-tray: #0E131D;
+      --bg-tray-hover: #161D2B;
+
+      --border: rgba(200, 220, 240, 0.10);
+      --border-chamfer: rgba(200, 220, 240, 0.18);
+      --border-hover: rgba(200, 220, 240, 0.34);
+      --border-active: rgba(248, 250, 252, 0.52);
+
       --text: #F8FAFC;
-      --muted: #8B97AB;
-      --dim: #5B677B;
-      --cleared: #34D399;
-      --caution: #FBBF24;
-      --blocked: #F87171;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --text-platinum: #E2E8F0;
+      --text-slate: #94A3B8;
+      --text-muted: #64748B;
+
+      --pill-bg: #1E2838;
+      --pill-border: rgba(200, 220, 240, 0.20);
+      --pill-text: #D8E8F8;
+
+      --safe-line: #34D399;
+      --safe-tint: rgba(52, 211, 153, 0.08);
+      --safe-border: rgba(52, 211, 153, 0.28);
+      --risk-line: #F87171;
+      --risk-tint: rgba(248, 113, 113, 0.07);
+      --risk-border: rgba(248, 113, 113, 0.26);
+      --caution-line: #FBBF24;
+      --caution-border: rgba(251, 191, 36, 0.30);
+
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    *, *::before, *::after {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: #2A3547 #080C14;
+    }
+
+    body {
       background:
-        radial-gradient(900px 420px at 50% -120px, rgba(255, 255, 255, 0.04), transparent 70%),
+        radial-gradient(960px 440px at 50% -140px, rgba(200, 220, 240, 0.06), transparent 72%),
         var(--bg);
       color: var(--text);
-      font-family: var(--sans);
+      font-family: var(--font-sans);
       line-height: 1.5;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
-    .shell { max-width: 1240px; margin: 0 auto; padding: 18px 22px 48px; }
 
-    /* Top Header Bar (Omni Studio Titanium Style) */
+    .shell { max-width: 1220px; margin: 0 auto; padding: 20px 24px 56px; }
+
+    /* Header */
     .header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; margin-bottom: 12px;
+      gap: 16px; margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--surface-2); border: 1px solid var(--border-hover);
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--bg-gunmetal); border: 1px solid var(--border-chamfer);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
       display: grid; place-items: center;
     }
-    .brand-name { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
 
     .nav-pills {
       display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg-tray); border: 1px solid var(--border); border-radius: 12px;
     }
     .nav-pill {
-      display: flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 8px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 500;
-      cursor: pointer; transition: all 0.15s ease; font-family: var(--sans);
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--text-slate); font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; transition: var(--transition); font-family: var(--font-sans);
     }
     .nav-pill:hover { color: var(--text); }
     .nav-pill.active {
-      background: var(--surface-3); color: var(--text);
-      border-color: var(--border-hover);
+      background: var(--bg-gunmetal); color: var(--text);
+      border-color: var(--border-chamfer);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
     }
     .nav-num {
-      font-family: var(--mono); font-size: 0.7rem; width: 18px; height: 18px;
+      font-family: var(--font-mono); font-size: 0.7rem; width: 18px; height: 18px;
       border-radius: 5px; display: grid; place-items: center;
-      background: rgba(255,255,255,0.06); color: var(--muted);
+      background: rgba(255,255,255,0.06); color: var(--text-muted);
     }
     .nav-pill.active .nav-num { background: var(--text); color: var(--bg); font-weight: 700; }
 
-    /* Sub-toolbar pills */
-    .subbar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px;
-    }
+    /* Sub-toolbar */
+    .subbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.02em;
+      font-family: var(--font-mono); font-size: 0.71rem; letter-spacing: 0.02em;
       padding: 6px 11px; border-radius: 8px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      background: var(--bg-tray); border: 1px solid var(--border); color: var(--text-slate);
       font-variant-numeric: tabular-nums;
     }
-    .pill.strong { color: var(--text); border-color: var(--border-hover); }
-    .pill.cleared { color: var(--cleared); border-color: rgba(52, 211, 153, 0.3); }
-    .pill.caution { color: var(--caution); border-color: rgba(251, 191, 36, 0.3); }
-    .pill.blocked { color: var(--blocked); border-color: rgba(248, 113, 113, 0.35); }
+    .pill.strong { color: var(--pill-text); border-color: var(--pill-border); background: var(--pill-bg); }
+    .pill.cleared { color: var(--safe-line); border-color: var(--safe-border); background: var(--safe-tint); }
+    .pill.caution { color: var(--caution-line); border-color: var(--caution-border); }
+    .pill.blocked { color: var(--risk-line); border-color: var(--risk-border); background: var(--risk-tint); }
     .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
 
     .btn {
-      font-family: var(--sans); font-size: 0.79rem; font-weight: 600;
+      font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600;
       padding: 7px 14px; border-radius: 8px; cursor: pointer;
-      border: 1px solid var(--border-hover); background: var(--surface-2); color: var(--text);
-      transition: all 0.15s ease;
+      border: 1px solid var(--border-chamfer); background: var(--bg-gunmetal); color: var(--text);
+      transition: var(--transition);
     }
-    .btn:hover { border-color: var(--border-active); background: var(--surface-3); }
-    .btn.white { background: #F8FAFC; color: #06090F; border-color: #F8FAFC; }
+    .btn:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+    .btn.white { background: #F8FAFC; color: #04070D; border-color: #F8FAFC; }
     .btn.white:hover { background: #E2E8F0; }
-    .btn.danger { color: #FCA5A5; border-color: rgba(248, 113, 113, 0.32); background: rgba(248, 113, 113, 0.07); }
-    .btn.danger:hover { border-color: rgba(248, 113, 113, 0.6); }
+    .btn.danger { color: #FCA5A5; border-color: var(--risk-border); background: var(--risk-tint); }
 
-    /* Sculpted Panel */
+    /* Sculpted Gunmetal Panel */
     .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-chamfer);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 12px 32px rgba(0,0,0,0.45);
+      border-radius: 16px; padding: 22px; margin-bottom: 16px;
     }
     .panel-head {
-      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
-      margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
     }
-    .panel-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; margin: 0; }
-    .panel-sub { font-size: 0.83rem; color: var(--muted); margin: 4px 0 0; max-width: 720px; }
+    .panel-title { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; }
+    .panel-sub { font-size: 0.85rem; color: var(--text-slate); margin-top: 4px; max-width: 720px; }
 
-    /* Grids */
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-main { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
-    @media (max-width: 900px) {
-      .grid-3, .grid-2, .grid-main { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .grid-3, .grid-2, .grid-main { grid-template-columns: 1fr; } }
 
     .tile {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px; transition: border-color 0.18s ease;
+      background: var(--bg-tray); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px 16px; transition: var(--transition);
     }
-    .tile:hover { border-color: var(--border-hover); }
-    .tile.active-step { border-color: var(--border-active); box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+    .tile:hover { border-color: var(--border-hover); background: var(--bg-tray-hover); }
+    .tile.active-step { border-color: var(--border-active); box-shadow: 0 0 0 1px rgba(248,250,252,0.16); }
 
-    /* Horizontal Dashed Pipeline Track */
+    /* Dashed Pipeline Track */
     .track-line {
       position: relative; display: flex; align-items: center; justify-content: space-between;
-      margin: 18px 0 14px; padding: 0 24px;
+      margin: 20px 0 14px; padding: 0 28px;
     }
     .track-line::before {
-      content: ""; position: absolute; left: 24px; right: 24px; top: 50%;
-      border-top: 1.5px dashed rgba(255,255,255,0.16); z-index: 0;
+      content: ""; position: absolute; left: 28px; right: 28px; top: 50%;
+      border-top: 1.5px dashed rgba(200, 220, 240, 0.16); z-index: 0;
     }
     .track-node {
-      width: 8px; height: 8px; border-radius: 999px; background: var(--dim);
-      position: relative; z-index: 1; transition: all 0.2s ease;
+      width: 8px; height: 8px; border-radius: 999px; background: #2A3547;
+      position: relative; z-index: 1; transition: var(--transition);
     }
-    .track-node.done { background: var(--text); box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+    .track-node.done { background: var(--text); box-shadow: 0 0 10px rgba(248,250,252,0.55); }
 
     .pipe-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
     @media (max-width: 960px) { .pipe-grid { grid-template-columns: repeat(2, 1fr); } }
     .pipe-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 12px; transition: border-color 0.2s ease;
+      background: var(--bg-tray); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; transition: var(--transition);
     }
-    .pipe-card.active { border-color: var(--border-active); background: var(--surface-3); }
+    .pipe-card.active {
+      background: var(--bg-gunmetal); border-color: var(--border-active);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
     .pipe-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .pipe-icon {
-      width: 28px; height: 28px; border-radius: 8px; background: var(--surface);
-      border: 1px solid var(--border); display: grid; place-items: center; color: var(--text);
+      width: 30px; height: 30px; border-radius: 8px; background: var(--bg-secondary);
+      border: 1px solid var(--border-chamfer); display: grid; place-items: center; color: var(--text-platinum);
     }
-    .pipe-num { font-family: var(--mono); font-size: 0.68rem; color: var(--dim); }
-    .pipe-name { font-size: 0.82rem; font-weight: 600; margin-bottom: 2px; }
-    .pipe-desc { font-size: 0.72rem; color: var(--muted); }
+    .pipe-num { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-muted); }
+    .pipe-name { font-size: 0.84rem; font-weight: 600; margin-bottom: 2px; }
+    .pipe-desc { font-size: 0.73rem; color: var(--text-slate); }
 
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .log-box {
-      font-family: var(--mono); font-size: 0.76rem; background: #070A10;
+      font-family: var(--font-mono); font-size: 0.75rem; background: #04070D;
       border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-      max-height: 250px; overflow-y: auto; color: #CBD5E1;
+      max-height: 240px; overflow-y: auto; color: var(--text-platinum);
     }
-    .log-row { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+    .log-row { padding: 5px 0; border-bottom: 1px dashed rgba(200,220,240,0.08); }
     .hidden { display: none; }
-    a { color: #E2E8F0; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.28); }
+    a { color: var(--text-platinum); text-decoration: underline; text-decoration-color: rgba(200,220,240,0.3); }
     a:hover { color: #FFFFFF; text-decoration-color: #FFFFFF; }
 
-    /* Signature Titanium Pebble Ghost-Cursor Mascot */
+    /* Alive Titanium Pebble Mascot (Blinking + Floating) */
+    @keyframes pebbleBlink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      94%, 96% { transform: scaleY(0.12); }
+    }
+    @keyframes pebbleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
     .ghost-bot {
       position: fixed; left: 32px; top: 132px; z-index: 9999; pointer-events: none;
       display: flex; align-items: center; gap: 8px;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .pebble-svg { animation: pebbleFloat 3.2s ease-in-out infinite; }
+    .pebble-eye { transform-box: fill-box; transform-origin: center; animation: pebbleBlink 3.6s ease-in-out infinite; }
     .ghost-pill {
-      font-family: var(--mono); font-size: 0.72rem; color: var(--text);
-      background: rgba(13, 18, 27, 0.94); border: 1px solid var(--border-active);
+      font-family: var(--font-mono); font-size: 0.71rem; color: var(--text);
+      background: rgba(14, 19, 29, 0.94); border: 1px solid var(--border-chamfer);
       padding: 5px 10px; border-radius: 8px; backdrop-filter: blur(8px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <!-- Signature Titanium Pebble Mascot -->
+  <!-- Alive Blinking Titanium Pebble Mascot -->
   <div id="ghostBot" class="ghost-bot" aria-hidden="true">
-    <svg width="28" height="32" viewBox="0 0 28 32" fill="none">
-      <!-- Pointer Arrow -->
+    <svg class="pebble-svg" width="30" height="34" viewBox="0 0 28 32" fill="none">
       <path d="M18 1L26 7L20.5 8.5L18 13V1Z" fill="#F8FAFC"/>
-      <!-- Pebble Body -->
       <path d="M13 6C7.5 6 4 10.2 4 16.5C4 21.8 6.5 26 13 26C19.5 26 22 21.8 22 16.5C22 10.2 18.5 6 13 6Z" fill="url(#pebbleGrad)" stroke="#E2E8F0" stroke-width="1"/>
-      <!-- Dark Pill Eyes -->
-      <rect x="9.5" y="13" width="2.5" height="5.5" rx="1.25" fill="#0B0F17"/>
-      <rect x="14.5" y="13" width="2.5" height="5.5" rx="1.25" fill="#0B0F17"/>
+      <rect class="pebble-eye" x="9.5" y="13" width="2.4" height="5.5" rx="1.2" fill="#04070D"/>
+      <rect class="pebble-eye" x="14.5" y="13" width="2.4" height="5.5" rx="1.2" fill="#04070D"/>
       <defs>
         <linearGradient id="pebbleGrad" x1="4" y1="6" x2="22" y2="26" gradientUnits="userSpaceOnUse">
           <stop stop-color="#F8FAFC"/>
@@ -205,7 +243,6 @@
   </div>
 
   <div class="shell">
-    <!-- Top Header -->
     <header class="header">
       <div class="brand">
         <div class="brand-mark">
@@ -217,21 +254,19 @@
         <div class="brand-name">Sub402</div>
       </div>
 
+      <!-- Focused 3-Screen Navigation -->
       <nav class="nav-pills" aria-label="Primary sections">
         <button class="nav-pill active" data-screen="hub"><span class="nav-num">1</span> Subscription Hub</button>
-        <button class="nav-pill" data-screen="vault"><span class="nav-num">2</span> Burner Vault</button>
-        <button class="nav-pill" data-screen="x402"><span class="nav-num">3</span> x402 &amp; MPP</button>
-        <button class="nav-pill" data-screen="math"><span class="nav-num">4</span> Math &amp; Invariants</button>
-        <button class="nav-pill" data-screen="receipts"><span class="nav-num">5</span> Testnet Receipts</button>
+        <button class="nav-pill" data-screen="vault"><span class="nav-num">2</span> Burner Vault &amp; x402</button>
+        <button class="nav-pill" data-screen="proof"><span class="nav-num">3</span> Math &amp; Testnet Proof</button>
       </nav>
     </header>
 
-    <!-- Sub-toolbar -->
     <div class="subbar">
       <span id="rpcPill" class="pill caution"><span class="dot"></span> CONNECTING STELLAR TESTNET...</span>
       <span class="pill strong">SOROBAN PROTOCOL 30 · BELL</span>
       <span id="agentPill" class="pill"><span class="dot"></span> AUTO-FOLLOW: STANDBY</span>
-      <button id="agentBtn" class="btn white">▶ Run Ghost Checkout</button>
+      <button id="agentBtn" class="btn white">Run Ghost Checkout</button>
       <button id="stressBtn" class="btn danger" title="Live Stress Benchmark">Rogue Overcharge Benchmark</button>
     </div>
 
@@ -242,31 +277,28 @@
           <div>
             <h1 class="panel-title">Autonomous Single-Use Subscription Escrow</h1>
             <p class="panel-sub">
-              Every subscription locks exact funds on Soroban, mints a merchant-locked single-use burner card, settles only with a SHA-256 receipt hash, and destroys the card immediately.
+              Locks exact funds in Soroban escrow, mints a merchant-locked single-use burner card, settles only with a SHA-256 receipt hash, and burns the card immediately.
             </p>
           </div>
           <span id="ledgerClock" class="pill mono">LEDGER #—</span>
         </div>
 
-        <!-- Before vs After Impact Cards -->
         <div class="grid-2" style="margin-bottom: 14px;">
-          <div class="tile" style="border-color: rgba(248,113,113,0.28);">
-            <div class="mono" style="font-size:0.7rem; color: var(--blocked); margin-bottom:4px;">WITHOUT SUB402 · UNGUARDED CARD</div>
+          <div class="tile" style="border-color: var(--risk-border);">
+            <div class="mono" style="font-size:0.7rem; color: var(--risk-line); margin-bottom:4px;">WITHOUT SUB402 · UNGUARDED CARD</div>
             <div class="mono" style="font-size:1.3rem; font-weight:700;">-$180.00 Silent Drain</div>
-            <div style="font-size:0.8rem; color: var(--muted); margin-top:4px;">Forgotten renewals and prompt-injected agent charges bill your main balance repeatedly.</div>
+            <div style="font-size:0.8rem; color: var(--text-slate); margin-top:4px;">Forgotten renewals and prompt-injected agent charges bill your main balance repeatedly.</div>
           </div>
-          <div class="tile" style="border-color: rgba(52,211,153,0.28);">
-            <div class="mono" style="font-size:0.7rem; color: var(--cleared); margin-bottom:4px;">WITH SUB402 · BURNER ESCROW</div>
+          <div class="tile" style="border-color: var(--safe-border);">
+            <div class="mono" style="font-size:0.7rem; color: var(--safe-line); margin-bottom:4px;">WITH SUB402 · BURNER ESCROW</div>
             <div class="mono" style="font-size:1.3rem; font-weight:700;">$0.00 Recurring Exposure</div>
-            <div style="font-size:0.8rem; color: var(--muted); margin-top:4px;">Exact-amount lock + single-use card auto-burn on receipt (or 100% auto-refund on failure).</div>
+            <div style="font-size:0.8rem; color: var(--text-slate); margin-top:4px;">Exact-amount lock + single-use card auto-burn on receipt (or 100% auto-refund on failure).</div>
           </div>
         </div>
 
-        <!-- 3 Subscription Channels -->
         <div id="catalogGrid" class="grid-3"></div>
 
-        <!-- Dashed Track + 6-Step Pipeline -->
-        <div class="track-line" id="trackNodes">
+        <div class="track-line">
           <span class="track-node" data-step="0"></span>
           <span class="track-node" data-step="1"></span>
           <span class="track-node" data-step="2"></span>
@@ -275,34 +307,53 @@
           <span class="track-node" data-step="5"></span>
         </div>
 
-        <div class="pipe-grid" id="pipeGrid">
+        <!-- Zero-Emoji Monochrome SVG Pipeline Cards -->
+        <div class="pipe-grid">
           <div class="pipe-card" data-pipe="0">
-            <div class="pipe-top"><div class="pipe-icon">402</div><span class="pipe-num">STEP 01</span></div>
+            <div class="pipe-top">
+              <div class="pipe-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+              <span class="pipe-num">STEP 01</span>
+            </div>
             <div class="pipe-name">x402 Challenge</div>
             <div class="pipe-desc">HTTP 402 + Stroops Quote</div>
           </div>
           <div class="pipe-card" data-pipe="1">
-            <div class="pipe-top"><div class="pipe-icon">🔒</div><span class="pipe-num">STEP 02</span></div>
+            <div class="pipe-top">
+              <div class="pipe-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+              <span class="pipe-num">STEP 02</span>
+            </div>
             <div class="pipe-name">Soroban Lock</div>
             <div class="pipe-desc">i128 Escrow + TTL</div>
           </div>
           <div class="pipe-card" data-pipe="2">
-            <div class="pipe-top"><div class="pipe-icon">💳</div><span class="pipe-num">STEP 03</span></div>
+            <div class="pipe-top">
+              <div class="pipe-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+              <span class="pipe-num">STEP 03</span>
+            </div>
             <div class="pipe-name">Burner Mint</div>
             <div class="pipe-desc">Exact Cap + Merchant Lock</div>
           </div>
           <div class="pipe-card" data-pipe="3">
-            <div class="pipe-top"><div class="pipe-icon">⚡</div><span class="pipe-num">STEP 04</span></div>
+            <div class="pipe-top">
+              <div class="pipe-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+              <span class="pipe-num">STEP 04</span>
+            </div>
             <div class="pipe-name">Stripe Checkout</div>
             <div class="pipe-desc">Single Authorized Charge</div>
           </div>
           <div class="pipe-card" data-pipe="4">
-            <div class="pipe-top"><div class="pipe-icon">#</div><span class="pipe-num">STEP 05</span></div>
+            <div class="pipe-top">
+              <div class="pipe-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/></svg></div>
+              <span class="pipe-num">STEP 05</span>
+            </div>
             <div class="pipe-name">SHA-256 Receipt</div>
             <div class="pipe-desc">Anti-Replay Hash Proof</div>
           </div>
           <div class="pipe-card" data-pipe="5">
-            <div class="pipe-top"><div class="pipe-icon">🔥</div><span class="pipe-num">STEP 06</span></div>
+            <div class="pipe-top">
+              <div class="pipe-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>
+              <span class="pipe-num">STEP 06</span>
+            </div>
             <div class="pipe-name">Card Burned</div>
             <div class="pipe-desc">Zero Recurring Drain</div>
           </div>
@@ -313,7 +364,7 @@
         <div class="panel">
           <h2 class="panel-title" style="margin-bottom:10px;">Active Settlement Receipt</h2>
           <div id="receiptPanel" class="tile">
-            <div class="mono" style="font-size:0.8rem; color: var(--muted);">Select any subscription card above or click "Run Ghost Checkout".</div>
+            <div class="mono" style="font-size:0.78rem; color: var(--text-slate);">Select any subscription card above or click "Run Ghost Checkout".</div>
           </div>
         </div>
         <div class="panel">
@@ -323,56 +374,52 @@
       </div>
     </section>
 
-    <!-- SCREEN 2: BURNER VAULT -->
+    <!-- SCREEN 2: BURNER VAULT & x402 -->
     <section id="screen-vault" class="hidden">
       <div class="panel">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">Single-Use Burner Card Vault</h2>
-            <p class="panel-sub">Every minted virtual card is locked to one merchant and one exact cent amount. Once burned, any recurring or replay charge fails closed.</p>
+            <p class="panel-sub">Every minted virtual card is locked to one merchant and one exact cent cap. Once burned, any recurring or replay charge fails closed.</p>
           </div>
           <span id="vaultCountPill" class="pill mono">0 CARDS MINTED</span>
         </div>
         <div id="vaultList" class="grid-2">
-          <div class="tile"><span class="mono" style="font-size:0.8rem; color: var(--muted);">No burner cards minted yet in this session—trigger a checkout in Screen 1.</span></div>
+          <div class="tile"><span class="mono" style="font-size:0.78rem; color: var(--text-slate);">No burner cards minted yet in this session—trigger a checkout in Screen 1.</span></div>
         </div>
       </div>
-    </section>
-
-    <!-- SCREEN 3: x402 & MPP INSPECTOR -->
-    <section id="screen-x402" class="hidden">
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">HTTP 402 (`x402` + `@stellar/mpp`) Protocol Inspector</h2>
-            <p class="panel-sub">Live payload negotiated between the AI agent/browser and the Sub402 gateway before Soroban settlement.</p>
+            <h2 class="panel-title">HTTP 402 (`x402` + `@stellar/mpp`) Challenge Payload</h2>
+            <p class="panel-sub">Exact JSON challenge negotiated before Soroban `lock_for_subscription` executes.</p>
           </div>
         </div>
         <pre id="x402Payload" class="log-box" style="max-height:none;"></pre>
       </div>
     </section>
 
-    <!-- SCREEN 4: MATH & INVARIANTS -->
-    <section id="screen-math" class="hidden">
+    <!-- SCREEN 3: MATH & TESTNET PROOF -->
+    <section id="screen-proof" class="hidden">
       <div class="panel">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">Soroban `i128` Fixed-Point &amp; SHA-256 Verification Lab</h2>
-            <p class="panel-sub">Deterministic stroop conversion (`cents * 100,000`), checked ledger TTL bounds, and tamper-evident receipt hashing.</p>
+            <p class="panel-sub">Deterministic stroop math (`cents * 100,000`), checked ledger TTL bounds, and anti-replay receipt hashing.</p>
           </div>
         </div>
-        <div class="grid-2" style="margin-bottom:14px;">
+        <div class="grid-2">
           <div class="tile">
-            <label class="mono" style="font-size:0.75rem; color:var(--muted); display:block; margin-bottom:6px;">TEST AMOUNT (USD CENTS)</label>
+            <label class="mono" style="font-size:0.72rem; color:var(--text-slate); display:block; margin-bottom:6px;">TEST AMOUNT (USD CENTS)</label>
             <div style="display:flex; gap:8px;">
-              <input id="calcCents" type="number" value="2000" min="1" style="flex:1; background:var(--bg); border:1px solid var(--border-hover); color:var(--text); padding:8px 10px; border-radius:8px; font-family:var(--mono);" />
+              <input id="calcCents" type="number" value="2000" min="1" style="flex:1; background:var(--bg); border:1px solid var(--border-chamfer); color:var(--text); padding:8px 10px; border-radius:8px; font-family:var(--mono);" />
               <button id="calcBtn" class="btn white">Verify Invariants</button>
             </div>
-            <div id="calcOut" class="mono" style="font-size:0.78rem; color:var(--cleared); margin-top:10px;"></div>
+            <div id="calcOut" class="mono" style="font-size:0.76rem; color:var(--safe-line); margin-top:10px;"></div>
           </div>
           <div class="tile">
-            <div class="mono" style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">CONTRACT INVARIANTS (`lib.rs`)</div>
-            <div class="mono" style="font-size:0.76rem; line-height:1.7;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-slate); margin-bottom:6px;">CONTRACT INVARIANTS (`lib.rs`)</div>
+            <div class="mono" style="font-size:0.75rem; line-height:1.7;">
               1. amount &gt; 0 &amp;&amp; 0 &lt; ttl_ledgers &lt;= 17_280<br/>
               2. receipt_hash != [0; 32] &amp;&amp; !SettledReceipt.has(hash)<br/>
               3. card: ACTIVE_SINGLE_USE → BURNED_AFTER_CHARGE<br/>
@@ -381,26 +428,23 @@
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- SCREEN 5: TESTNET RECEIPTS -->
-    <section id="screen-receipts" class="hidden">
       <div class="panel">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">Live Stellar Testnet On-Chain Proof</h2>
-            <p class="panel-sub">Independently verifiable Soroban contract deployment and real `lock_for_subscription` + `settle_with_receipt` transactions on Stellar Expert.</p>
+            <p class="panel-sub">Verifiable Soroban contract deployment and real `lock_for_subscription` + `settle_with_receipt` transactions on Stellar Expert.</p>
           </div>
         </div>
         <div class="grid-2">
           <div class="tile">
-            <div class="mono" style="font-size:0.72rem; color:var(--muted);">SOROBAN CONTRACT ID (PROTOCOL 30)</div>
-            <div class="mono" style="font-size:0.82rem; margin:6px 0; word-break:break-all;">CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG</div>
-            <a class="mono" style="font-size:0.78rem;" href="https://stellar.expert/explorer/testnet/contract/CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG" target="_blank" rel="noopener">Open Contract on Stellar Expert ↗</a>
+            <div class="mono" style="font-size:0.71rem; color:var(--text-slate);">SOROBAN CONTRACT ID (PROTOCOL 30)</div>
+            <div class="mono" style="font-size:0.8rem; margin:6px 0; word-break:break-all;">CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG</div>
+            <a class="mono" style="font-size:0.76rem;" href="https://stellar.expert/explorer/testnet/contract/CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG" target="_blank" rel="noopener">Open Contract on Stellar Expert ↗</a>
           </div>
           <div class="tile">
-            <div class="mono" style="font-size:0.72rem; color:var(--muted);">ON-CHAIN ESCROW TRANSACTIONS</div>
-            <div class="mono" style="font-size:0.78rem; line-height:1.9; margin-top:6px;">
+            <div class="mono" style="font-size:0.71rem; color:var(--text-slate);">ON-CHAIN ESCROW TRANSACTIONS</div>
+            <div class="mono" style="font-size:0.76rem; line-height:1.9; margin-top:6px;">
               <div>• <a href="https://stellar.expert/explorer/testnet/tx/f0d4564f6708467d8113b2bc991f51ead31df21126bdfad4a3706f79c6cfc247" target="_blank" rel="noopener">Contract Deploy TX (f0d4564f...) ↗</a></div>
               <div>• <a href="https://stellar.expert/explorer/testnet/tx/fb36fb858b85355d0a55b26de0c4f3189693fe2fd10c95f2f2bc197d92d5bbd6" target="_blank" rel="noopener">lock_for_subscription TX (Escrow #1) ↗</a></div>
               <div>• <a href="https://stellar.expert/explorer/testnet/tx/599bcbfd2526d1eb58bf02964620e483cacacd4e64c84715a116bde6d7482545" target="_blank" rel="noopener">settle_with_receipt TX (SHA-256 Verified) ↗</a></div>
@@ -419,7 +463,7 @@
       { merchantId: 'uber_one_pass', name: 'Uber One Pass', plan: 'Member Pass', amountCents: 999, tag: 'MOBILITY' },
     ];
 
-    let latestLedger = 6423180;
+    let latestLedger = 6423276;
     let agentRunning = false;
     const vaultCards = [];
 
@@ -436,17 +480,13 @@
       const row = document.createElement('div');
       row.className = 'log-row';
       const color = tone === 'ok' ? '#34D399' : tone === 'err' ? '#F87171' : '#E2E8F0';
-      row.innerHTML = `<span style="color:#5B677B">[${new Date().toLocaleTimeString()}]</span> <span style="color:${color}">${msg}</span>`;
+      row.innerHTML = `<span style="color:#64748B">[${new Date().toLocaleTimeString()}]</span> <span style="color:${color}">${msg}</span>`;
       execLog.prepend(row);
     }
 
     function setPipelineStep(stepIdx) {
-      document.querySelectorAll('.track-node').forEach((n, i) => {
-        n.classList.toggle('done', i <= stepIdx);
-      });
-      document.querySelectorAll('.pipe-card').forEach((c, i) => {
-        c.classList.toggle('active', i === stepIdx);
-      });
+      document.querySelectorAll('.track-node').forEach((n, i) => n.classList.toggle('done', i <= stepIdx));
+      document.querySelectorAll('.pipe-card').forEach((c, i) => c.classList.toggle('active', i === stepIdx));
     }
 
     async function sha256HexClient(text) {
@@ -486,7 +526,7 @@
             <span style="font-weight:700; font-size:0.95rem;">${item.name}</span>
             <span class="pill" style="padding:3px 8px; font-size:0.65rem;">${item.tag}</span>
           </div>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">${item.plan} · Merchant-locked single-use escrow</div>
+          <div style="font-size:0.8rem; color:var(--text-slate); margin-bottom:12px;">${item.plan} · Merchant-locked single-use escrow</div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="mono" style="font-weight:700; font-size:1.05rem;">$${(item.amountCents / 100).toFixed(2)}</span>
             <button class="btn white" data-pay="${item.merchantId}">Pay via x402</button>
@@ -513,7 +553,7 @@
             <span class="mono" style="font-weight:700;">**** **** **** ${c.last4}</span>
             <span class="pill ${isBurned ? 'cleared' : 'blocked'}" style="padding:3px 8px;">${c.status}</span>
           </div>
-          <div class="mono" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+          <div class="mono" style="font-size:0.78rem; color:var(--text-slate); margin-bottom:10px;">
             Merchant: ${c.merchantName} · Exact Cap: $${(c.amountCents / 100).toFixed(2)}
           </div>
           <button class="btn danger" data-replay="${idx}">Simulate Recurring Replay Attack</button>
@@ -524,7 +564,6 @@
         b.addEventListener('click', () => {
           const card = vaultCards[Number(b.getAttribute('data-replay'))];
           log(`BLOCKED recurring replay on ****${card.last4} (${card.status}) — $0.00 charged`, 'err');
-          alert(`Fail-Closed Guardrail: Card ****${card.last4} is ${card.status}. Recurring charge blocked.`);
         });
       });
     }
@@ -550,16 +589,16 @@
       }, null, 2);
 
       log(`HTTP 402 challenge issued for ${item.name} (${stroops} stroops)`);
-      await new Promise(r => setTimeout(r, 220));
+      await new Promise(r => setTimeout(r, 200));
       setPipelineStep(1);
-      await new Promise(r => setTimeout(r, 220));
+      await new Promise(r => setTimeout(r, 200));
       setPipelineStep(2);
 
       const last4 = String(1000 + Math.floor(Math.random() * 9000));
       const attemptedCents = simulateRogue ? item.amountCents * 5 : item.amountCents;
 
       setPipelineStep(3);
-      await new Promise(r => setTimeout(r, 220));
+      await new Promise(r => setTimeout(r, 200));
 
       if (simulateRogue) {
         vaultCards.unshift({ last4, merchantName: item.name, amountCents: item.amountCents, status: 'VOIDED_ON_FAILURE' });
@@ -609,7 +648,7 @@
         agentRunning = false;
         agentPill.className = 'pill caution';
         agentPill.innerHTML = `<span class="dot"></span> JUDGE IN CONTROL`;
-        agentBtn.textContent = '▶ Resume Agent';
+        agentBtn.textContent = 'Resume Agent';
         ghostLabel.textContent = 'Sub402 Bot · Paused (Judge)';
       }
     }
@@ -623,7 +662,7 @@
       agentRunning = true;
       agentPill.className = 'pill cleared';
       agentPill.innerHTML = `<span class="dot"></span> AUTO-FOLLOW: ON`;
-      agentBtn.textContent = '⏸ Pause Agent';
+      agentBtn.textContent = 'Pause Agent';
 
       const target = document.getElementById('sub-openai_chatgpt_plus');
       if (target) {
@@ -641,7 +680,7 @@
       agentRunning = false;
       agentPill.className = 'pill';
       agentPill.innerHTML = `<span class="dot"></span> AUTO-FOLLOW: COMPLETE`;
-      agentBtn.textContent = '▶ Replay Agent';
+      agentBtn.textContent = 'Replay Agent';
     });
 
     document.getElementById('stressBtn').addEventListener('click', () => {
@@ -654,7 +693,7 @@
         document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const target = btn.getAttribute('data-screen');
-        ['hub', 'vault', 'x402', 'math', 'receipts'].forEach((s) => {
+        ['hub', 'vault', 'proof'].forEach((s) => {
           document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== target);
         });
       });
