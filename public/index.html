@@ -621,27 +621,54 @@
       });
     }
 
-    async function executeFlow(merchantId, simulateRogue = false) {
-      const item = CATALOG.find(c => c.merchantId === merchantId);
+    async function executeFlow(merchantIdOrCustom, simulateRogue = false) {
+      const item = typeof merchantIdOrCustom === 'string'
+        ? CATALOG.find(c => c.merchantId === merchantIdOrCustom)
+        : merchantIdOrCustom;
       if (!item) return;
 
       setPipelineStep(0);
-      const escrowId = `esc_${latestLedger}_${item.merchantId.slice(0, 5)}`;
-      const stroops = BigInt(item.amountCents) * 100000n;
-      const merchantHash = await sha256HexClient(`${item.merchantId}:${item.plan}`);
-      document.getElementById('x402Payload').textContent = JSON.stringify({
-        protocol: 'stellar-x402-mpp/v1',
-        status: 402,
-        escrowId,
-        merchantId: item.merchantId,
-        merchantHashHex: merchantHash,
-        amountCents: item.amountCents,
-        amountStroops: stroops.toString(),
-        ttlLedgers: 120,
-        payToContract: CONTRACT_ID,
-      }, null, 2);
+      let challengePayload = null;
+      let settledFromApi = null;
+      try {
+        const res402 = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            merchantId: item.isCustom ? undefined : item.merchantId,
+            merchantName: item.isCustom ? item.name : undefined,
+            amountCents: item.isCustom ? item.amountCents : undefined,
+          }),
+          signal: AbortSignal.timeout(3500),
+        });
+        if (res402.status === 402) {
+          challengePayload = await res402.json();
+          log(`LIVE HTTP 402 received from /api/subscribe (${challengePayload.amountStroops} stroops)`, 'OK');
+        }
+      } catch {}
 
-      log(`HTTP 402 challenge issued for ${item.name} (${stroops} stroops)`, 'INFO');
+      const escrowId = challengePayload?.escrowId || `esc_${latestLedger}_${item.merchantId.slice(0, 5)}`;
+      const stroops = challengePayload?.amountStroops || (BigInt(item.amountCents) * 100000n).toString();
+      const merchantHash = challengePayload?.merchantHashHex || await sha256HexClient(`${item.merchantId}:${item.plan}`);
+      document.getElementById('x402Payload').textContent = JSON.stringify(
+        challengePayload || {
+          protocol: 'stellar-x402-mpp/v1',
+          status: 402,
+          escrowId,
+          merchantId: item.merchantId,
+          merchantHashHex: merchantHash,
+          amountCents: item.amountCents,
+          amountStroops: stroops,
+          ttlLedgers: 120,
+          payToContract: CONTRACT_ID,
+        },
+        null,
+        2
+      );
+
+      if (!challengePayload) {
+        log(`HTTP 402 challenge issued for ${item.name} (${stroops} stroops)`, 'INFO');
+      }
       await new Promise(r => setTimeout(r, 200));
       setPipelineStep(1);
       await new Promise(r => setTimeout(r, 200));
