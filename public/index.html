@@ -688,11 +688,29 @@
       `;
     }
 
+    function dockBot() {
+      const anchor = document.getElementById('agentPill');
+      if (!anchor) return;
+      const r = anchor.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) {
+        ghostBot.style.opacity = '0';
+        return;
+      }
+      ghostBot.style.opacity = '1';
+      ghostBot.style.transform = `translate(${Math.max(12, r.left - 180)}px, ${Math.max(12, r.top - 4)}px)`;
+      ghostLabel.textContent = 'Sub402 Bot · Docked';
+    }
+
     function moveBotTo(el, labelText, doClick = false) {
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const x = Math.max(12, Math.min(window.innerWidth - 220, r.left + r.width * 0.5 - 20));
-      const y = Math.max(12, Math.min(window.innerHeight - 60, r.top + r.height * 0.5 - 6));
+      if (r.width === 0 || r.height === 0) {
+        ghostBot.style.opacity = '0';
+        return;
+      }
+      ghostBot.style.opacity = '1';
+      const x = Math.max(12, Math.min(window.innerWidth - 230, r.left + r.width * 0.5 - 20));
+      const y = Math.max(12, Math.min(window.innerHeight - 70, r.top + r.height * 0.5 - 12));
       ghostBot.style.transform = `translate(${x}px, ${y}px)`;
       ghostLabel.textContent = labelText;
       if (doClick) {
@@ -720,6 +738,10 @@
 
     async function runAutonomousBotLoop() {
       if (agentRunning) return;
+      // Switch to Subscription Hub so all targets are visible
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-screen') === 'hub'));
+      ['hub', 'vault', 'proof'].forEach((s) => document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== 'hub'));
+
       agentRunning = true;
       agentBtn.classList.add('on');
       agentBtnLabel.textContent = 'PAUSE AGENT';
@@ -729,7 +751,6 @@
       const tour = [
         { id: 'openai_chatgpt_plus', name: 'ChatGPT Plus', rogue: false },
         { id: 'netflix_standard', name: 'Netflix Standard', rogue: true },
-        { id: 'uber_one_pass', name: 'Uber One Pass', rogue: false },
       ];
 
       for (const step of tour) {
@@ -741,29 +762,24 @@
         await new Promise(r => setTimeout(r, 700));
         if (!agentRunning) return;
 
-        moveBotTo(step.rogue ? document.getElementById('stressBtn') : payBtn, step.rogue ? 'Sub402 Bot · Testing 5x Rogue Guard' : `Sub402 Bot · Clicking x402 ($${step.name})`, true);
+        moveBotTo(step.rogue ? document.getElementById('stressBtn') : payBtn, step.rogue ? 'Sub402 Bot · 5x Rogue Guard' : `Sub402 Bot · Clicking x402`, true);
         await new Promise(r => setTimeout(r, 550));
         if (!agentRunning) return;
 
         await executeFlow(step.id, step.rogue);
         if (card) card.style.borderColor = '';
 
-        // Glide across pipeline step 5 -> Active Receipt
         const pipeEnd = document.querySelector('[data-pipe="5"]');
-        moveBotTo(pipeEnd, step.rogue ? 'Sub402 Bot · Voided & Auto-Refunded' : 'Sub402 Bot · Card Burned');
-        await new Promise(r => setTimeout(r, 750));
-        if (!agentRunning) return;
-
-        moveBotTo(receiptPanel, 'Sub402 Bot · Verifying SHA-256 Receipt', true);
-        await new Promise(r => setTimeout(r, 950));
+        moveBotTo(pipeEnd, step.rogue ? 'Sub402 Bot · Auto-Refunded' : 'Sub402 Bot · Card Burned');
+        await new Promise(r => setTimeout(r, 700));
       }
 
       agentRunning = false;
       agentBtn.classList.remove('on');
-      agentBtnLabel.textContent = 'REPLAY AGENT';
+      agentBtnLabel.textContent = 'RUN GHOST CHECKOUT';
       agentPill.className = 'status-pill';
       agentPill.textContent = 'AGENT: COMPLETE';
-      ghostLabel.textContent = 'Sub402 Bot · Cycle Complete';
+      dockBot();
     }
 
     agentBtn.addEventListener('click', () => {
@@ -783,6 +799,7 @@
         ['hub', 'vault', 'proof'].forEach((s) => {
           document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== target);
         });
+        if (!agentRunning) dockBot();
       });
     });
 
@@ -801,7 +818,7 @@
     renderCatalog();
     runCalc();
     refreshTestnet();
-    setTimeout(() => runAutonomousBotLoop(), 900);
+    dockBot();
   </script>
 </body>
 </html>
