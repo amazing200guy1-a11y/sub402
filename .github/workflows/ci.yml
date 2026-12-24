@@ -14,11 +14,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
       - name: Run cargo test
         run: cargo test --manifest-path contracts/sub402_escrow/Cargo.toml
       - name: Build Soroban WASM
-        run: cargo build --manifest-path contracts/sub402_escrow/Cargo.toml --target wasm32-unknown-unknown --release
+        run: cargo build --manifest-path contracts/sub402_escrow/Cargo.toml --target wasm32v1-none --release
 
   typescript-gateway:
     name: TypeScript x402 & Card Issuer Tests
