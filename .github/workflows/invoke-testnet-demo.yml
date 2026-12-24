@@ -1,0 +1,57 @@
+name: Execute Live Stellar Testnet Escrow Transactions
+
+on:
+  workflow_dispatch:
+
+jobs:
+  invoke-testnet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Stellar CLI v30.1.0
+        run: |
+          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin
+          stellar --version
+      - name: Fund Subscriber & Issuer on Testnet and Execute Lock + Settle
+        run: |
+          CONTRACT_ID="CDDEL6K3HEPB7UVYY6WWQIPPMSNMGSVQJBGFUYY6UXJQFPQ3JMJK7OFG"
+          stellar keys generate sub402_subscriber --network testnet --fund
+          stellar keys generate sub402_issuer --network testnet --fund
+          SUB_ADDR=$(stellar keys address sub402_subscriber)
+          ISS_ADDR=$(stellar keys address sub402_issuer)
+          XLM_SAC=$(stellar contract id asset --asset native --network testnet)
+          MERCHANT_HASH="0101010101010101010101010101010101010101010101010101010101010101"
+          RECEIPT_HASH=$(printf "sub402-live-testnet-receipt-$(date +%s)" | sha256sum | awk '{print $1}')
+
+          echo "=== 1. lock_for_subscription ==="
+          ESCROW_ID=$(stellar contract invoke \
+            --id "$CONTRACT_ID" \
+            --source-account sub402_subscriber \
+            --network testnet \
+            -- \
+            lock_for_subscription \
+            --subscriber "$SUB_ADDR" \
+            --issuer "$ISS_ADDR" \
+            --token "$XLM_SAC" \
+            --amount 200000000 \
+            --merchant_hash "$MERCHANT_HASH" \
+            --ttl_ledgers 120)
+          echo "ESCROW_ID=$ESCROW_ID"
+
+          echo "=== 2. settle_with_receipt ==="
+          stellar contract invoke \
+            --id "$CONTRACT_ID" \
+            --source-account sub402_issuer \
+            --network testnet \
+            -- \
+            settle_with_receipt \
+            --escrow_id "$ESCROW_ID" \
+            --receipt_hash "$RECEIPT_HASH"
+
+          echo "=== 3. verify get_escrow ==="
+          stellar contract invoke \
+            --id "$CONTRACT_ID" \
+            --source-account sub402_subscriber \
+            --network testnet \
+            -- \
+            get_escrow \
+            --escrow_id "$ESCROW_ID"
