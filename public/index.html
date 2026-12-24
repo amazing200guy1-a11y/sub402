@@ -236,12 +236,23 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-3px); }
     }
-    .ghost-bot {
-      position: fixed; left: 32px; top: 138px; z-index: 9999; pointer-events: none;
-      display: flex; align-items: center; gap: 9px;
-      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    @keyframes cursorClick {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(2.6); opacity: 0; }
     }
-    .pebble-svg { animation: pebbleFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.6)); }
+    .ghost-bot {
+      position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+      display: flex; align-items: center; gap: 9px;
+      transform: translate(36px, 140px);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .ghost-click-ring {
+      position: absolute; left: 19px; top: 1px; width: 14px; height: 14px;
+      border-radius: 999px; border: 1.5px solid #F8FAFC; opacity: 0; pointer-events: none;
+    }
+    .ghost-click-ring.pulse { animation: cursorClick 0.48s ease-out; }
+    .pebble-svg { animation: pebbleFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); }
     .pebble-eye { transform-box: fill-box; transform-origin: center; animation: pebbleBlink 3.4s ease-in-out infinite; }
     .ghost-pill {
       font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-platinum);
@@ -259,6 +270,7 @@
 <body>
   <!-- Alive Blinking Titanium Pebble Mascot -->
   <div id="ghostBot" class="ghost-bot" aria-hidden="true">
+    <div id="ghostRing" class="ghost-click-ring"></div>
     <svg class="pebble-svg" width="32" height="36" viewBox="0 0 28 32" fill="none">
       <path d="M18 1L26 7L20.5 8.5L18 13V1Z" fill="#F8FAFC"/>
       <path d="M13 6C7.5 6 4 10.2 4 16.5C4 21.8 6.5 26 13 26C19.5 26 22 21.8 22 16.5C22 10.2 18.5 6 13 6Z" fill="url(#pebbleGrad)" stroke="#E2E8F0" stroke-width="1"/>
@@ -676,6 +688,21 @@
       `;
     }
 
+    function moveBotTo(el, labelText, doClick = false) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const x = Math.max(12, Math.min(window.innerWidth - 220, r.left + r.width * 0.5 - 20));
+      const y = Math.max(12, Math.min(window.innerHeight - 60, r.top + r.height * 0.5 - 6));
+      ghostBot.style.transform = `translate(${x}px, ${y}px)`;
+      ghostLabel.textContent = labelText;
+      if (doClick) {
+        const ring = document.getElementById('ghostRing');
+        ring.classList.remove('pulse');
+        void ring.offsetWidth;
+        ring.classList.add('pulse');
+      }
+    }
+
     function pauseForJudge() {
       if (agentRunning) {
         agentRunning = false;
@@ -691,32 +718,56 @@
       if (!agentBtn.contains(e.target)) pauseForJudge();
     });
 
-    agentBtn.addEventListener('click', async () => {
-      if (agentRunning) { pauseForJudge(); return; }
+    async function runAutonomousBotLoop() {
+      if (agentRunning) return;
       agentRunning = true;
       agentBtn.classList.add('on');
       agentBtnLabel.textContent = 'PAUSE AGENT';
       agentPill.className = 'status-pill ok';
       agentPill.textContent = 'AUTO-FOLLOW: ON';
 
-      const target = document.getElementById('sub-openai_chatgpt_plus');
-      if (target) {
-        const r = target.getBoundingClientRect();
-        ghostBot.style.transform = `translate(${Math.max(0, r.left + r.width - 210)}px, ${Math.max(0, r.top - 110)}px)`;
-        ghostLabel.textContent = 'Sub402 Bot · Negotiating x402';
-        target.style.borderColor = 'var(--border-active)';
-        await new Promise(res => setTimeout(res, 750));
+      const tour = [
+        { id: 'openai_chatgpt_plus', name: 'ChatGPT Plus', rogue: false },
+        { id: 'netflix_standard', name: 'Netflix Standard', rogue: true },
+        { id: 'uber_one_pass', name: 'Uber One Pass', rogue: false },
+      ];
+
+      for (const step of tour) {
         if (!agentRunning) return;
-        ghostLabel.textContent = 'Sub402 Bot · Sealing SHA-256';
-        await executeFlow('openai_chatgpt_plus', false);
-        target.style.borderColor = '';
-        ghostLabel.textContent = 'Sub402 Bot · Card Burned';
+        const card = document.getElementById(`sub-${step.id}`);
+        const payBtn = card?.querySelector('[data-pay]');
+        moveBotTo(card, `Sub402 Bot · Scanning ${step.name}`);
+        if (card) card.style.borderColor = 'var(--border-active)';
+        await new Promise(r => setTimeout(r, 700));
+        if (!agentRunning) return;
+
+        moveBotTo(step.rogue ? document.getElementById('stressBtn') : payBtn, step.rogue ? 'Sub402 Bot · Testing 5x Rogue Guard' : `Sub402 Bot · Clicking x402 ($${step.name})`, true);
+        await new Promise(r => setTimeout(r, 550));
+        if (!agentRunning) return;
+
+        await executeFlow(step.id, step.rogue);
+        if (card) card.style.borderColor = '';
+
+        // Glide across pipeline step 5 -> Active Receipt
+        const pipeEnd = document.querySelector('[data-pipe="5"]');
+        moveBotTo(pipeEnd, step.rogue ? 'Sub402 Bot · Voided & Auto-Refunded' : 'Sub402 Bot · Card Burned');
+        await new Promise(r => setTimeout(r, 750));
+        if (!agentRunning) return;
+
+        moveBotTo(receiptPanel, 'Sub402 Bot · Verifying SHA-256 Receipt', true);
+        await new Promise(r => setTimeout(r, 950));
       }
+
       agentRunning = false;
       agentBtn.classList.remove('on');
       agentBtnLabel.textContent = 'REPLAY AGENT';
       agentPill.className = 'status-pill';
       agentPill.textContent = 'AGENT: COMPLETE';
+      ghostLabel.textContent = 'Sub402 Bot · Cycle Complete';
+    }
+
+    agentBtn.addEventListener('click', () => {
+      if (agentRunning) { pauseForJudge(); } else { runAutonomousBotLoop(); }
     });
 
     document.getElementById('stressBtn').addEventListener('click', () => {
@@ -750,6 +801,7 @@
     renderCatalog();
     runCalc();
     refreshTestnet();
+    setTimeout(() => runAutonomousBotLoop(), 900);
   </script>
 </body>
 </html>
