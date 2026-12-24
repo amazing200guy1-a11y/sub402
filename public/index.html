@@ -354,6 +354,14 @@
 
         <div id="catalogGrid" class="triad-grid"></div>
 
+        <!-- Custom Merchant Burner Card Builder -->
+        <div class="recessed-tray" style="padding:14px 16px; margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <span class="field-label" style="margin-right:4px;">Custom Burner Lock</span>
+          <input id="customMerchant" class="titanium-input" type="text" placeholder="Any SaaS / API (e.g. Cursor Pro)" value="Cursor Pro" style="flex:1.4; min-width:190px; font-family:var(--font-sans);" />
+          <input id="customUsd" class="titanium-input" type="number" step="0.01" min="0.50" max="10000" value="20.00" style="width:120px;" />
+          <button id="customPayBtn" class="btn btn-platinum">Mint &amp; Lock Custom Card</button>
+        </div>
+
         <div class="track-line">
           <span class="track-node" data-step="0"></span>
           <span class="track-node" data-step="1"></span>
@@ -814,6 +822,22 @@
       document.getElementById('calcOut').textContent = `PASS: ${stroops} stroops (i128) | SHA-256: ${hash.slice(0, 24)}...`;
     }
     document.getElementById('calcBtn').addEventListener('click', runCalc);
+
+    document.getElementById('customPayBtn').addEventListener('click', () => {
+      const name = String(document.getElementById('customMerchant').value || '').trim();
+      const cents = Math.round(Number(document.getElementById('customUsd').value || 0) * 100);
+      if (!name || !Number.isInteger(cents) || cents <= 0) {
+        log('FAIL-CLOSED: Enter a valid merchant name and positive USD amount.', 'ERR');
+        return;
+      }
+      executeFlow({
+        isCustom: true,
+        merchantId: name.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'custom_saas',
+        name,
+        plan: 'Custom Single-Use Cap',
+        amountCents: cents,
+      }, false);
+    });
 
     renderCatalog();
     runCalc();
