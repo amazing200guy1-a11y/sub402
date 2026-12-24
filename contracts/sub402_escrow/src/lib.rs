@@ -405,5 +405,36 @@ mod test {
                 &0
             )
             .is_err());
+        assert!(client
+            .try_lock_for_subscription(
+                &subscriber,
+                &issuer,
+                &token_id,
+                &100_000_000,
+                &merchant_hash,
+                &(MAX_TTL_LEDGERS + 1)
+            )
+            .is_err());
+    }
+
+    #[test]
+    fn test_expired_escrow_settle_rejected() {
+        let (env, client, subscriber, issuer, token_id, _) = setup_env();
+        let merchant_hash = BytesN::from_array(&env, &[9u8; 32]);
+        let receipt_hash = BytesN::from_array(&env, &[11u8; 32]);
+
+        let id1 = client.lock_for_subscription(
+            &subscriber,
+            &issuer,
+            &token_id,
+            &100_000_000,
+            &merchant_hash,
+            &10,
+        );
+        env.ledger().with_mut(|l| {
+            l.sequence_number = 111;
+        });
+
+        assert!(client.try_settle_with_receipt(&id1, &receipt_hash).is_err());
     }
 }
