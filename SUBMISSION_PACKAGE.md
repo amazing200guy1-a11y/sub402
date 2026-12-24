@@ -1,0 +1,24 @@
+# Sub402 — DoraHacks Submission Package (Stellar Hacks: Full Orbit)
+
+## Project Name
+**Sub402**
+
+## Tagline
+Single-Use Burner Virtual Cards & Proof-of-Receipt Subscription Escrow on Stellar (`x402` + `@stellar/mpp` + Soroban).
+
+## Track / Tags
+- **Platform:** Stellar / Soroban
+- **Tags:** `Soroban`, `Rust`, `DeFi`, `Payments`, `Stablecoins`, `AI Agents`, `x402`
+
+## Short Description (DoraHacks Summary)
+Sub402 stops silent recurring subscription drains and prompt-injected AI agent overcharges. Instead of exposing your main debit card or raw agent wallet, Sub402 negotiates an HTTP 402 (`x402` / `@stellar/mpp`) challenge, locks the exact amount in a Soroban escrow (`lock_for_subscription`), mints a merchant-locked single-use burner card, and releases funds **only** when checkout returns a verifiable SHA-256 receipt hash (`settle_with_receipt`)—or auto-refunds on failure or TTL expiry.
+
+## Key Links
+- **GitHub Repository:** https://github.com/amazing200guy1-a11y/sub402
+- **Live Zero-Sleep Cockpit (GitHub Pages):** https://amazing200guy1-a11y.github.io/sub402/
+- **Zero-Key Judge Verification:** `npm install && npm run check && npm test && npm run verify:judge`
+
+## What Makes Sub402 10x Different
+1. **Soroban Proof-of-Receipt Escrow:** Funds stay locked in `sub402_escrow` until a non-zero, unspent SHA-256 checkout receipt hash is verified on-chain (with anti-replay tracking and permissionless `auto_refund` after TTL).
+2. **Single-Use Burner Card Auto-Destruction:** Exact-amount, merchant-locked card transitions immediately from `ACTIVE_SINGLE_USE` → `BURNED_AFTER_CHARGE` after one charge (or `VOIDED_ON_FAILURE` on any overcharge/mismatch).
+3. **Autonomous Ghost-Cursor Checkout UX:** Built-in titanium mascot demonstrates the full `x402` → burner card → receipt flow in 10 seconds, pausing immediately on any judge click (`JUDGE IN CONTROL`).
