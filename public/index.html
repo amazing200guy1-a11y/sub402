@@ -227,14 +227,10 @@
     a { color: var(--text-platinum); text-decoration: underline; text-decoration-color: rgba(200,220,240,0.35); }
     a:hover { color: #FFFFFF; }
 
-    /* Alive Titanium Pebble Mascot */
-    @keyframes pebbleBlink {
-      0%, 88%, 100% { transform: scaleY(1); }
-      92%, 95% { transform: scaleY(0.1); }
-    }
-    @keyframes pebbleFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+    /* Alive Titanium Pebble Mascot (Dwell-Then-Glide + Double-Blink) */
+    @keyframes titaniumBotBlink {
+      0%, 82%, 88%, 94%, 100% { transform: scaleY(1); }
+      85%, 91% { transform: scaleY(0.1); }
     }
     @keyframes cursorClick {
       0% { transform: scale(1); opacity: 0.9; }
@@ -244,17 +240,17 @@
       position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
       display: flex; align-items: center; gap: 9px;
       opacity: 0;
-      transform: translate(36px, 140px);
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transform: translate3d(36px, 140px, 0);
+      transition: opacity 0.25s ease;
       will-change: transform, opacity;
     }
     .ghost-click-ring {
       position: absolute; left: 19px; top: 1px; width: 14px; height: 14px;
       border-radius: 999px; border: 1.5px solid #F8FAFC; opacity: 0; pointer-events: none;
     }
-    .ghost-click-ring.pulse { animation: cursorClick 0.48s ease-out; }
-    .pebble-svg { animation: pebbleFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); }
-    .pebble-eye { transform-box: fill-box; transform-origin: center; animation: pebbleBlink 3.4s ease-in-out infinite; }
+    .ghost-click-ring.snapping { animation: cursorClick 0.45s ease-out; }
+    .pebble-svg { filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); }
+    .pebble-eye { transform-box: fill-box; transform-origin: center; animation: titaniumBotBlink 3.1s ease-in-out infinite; }
     .ghost-pill {
       font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-platinum);
       background: linear-gradient(180deg, #202938 0%, #111722 100%);
@@ -275,8 +271,10 @@
     <svg class="pebble-svg" width="32" height="36" viewBox="0 0 28 32" fill="none">
       <path d="M18 1L26 7L20.5 8.5L18 13V1Z" fill="#F8FAFC"/>
       <path d="M13 6C7.5 6 4 10.2 4 16.5C4 21.8 6.5 26 13 26C19.5 26 22 21.8 22 16.5C22 10.2 18.5 6 13 6Z" fill="url(#pebbleGrad)" stroke="#E2E8F0" stroke-width="1"/>
-      <rect class="pebble-eye" x="9.5" y="13" width="2.4" height="5.6" rx="1.2" fill="#04070D"/>
-      <rect class="pebble-eye" x="14.5" y="13" width="2.4" height="5.6" rx="1.2" fill="#04070D"/>
+      <g id="pebbleEyes">
+        <rect class="pebble-eye" x="9.5" y="13" width="2.4" height="5.6" rx="1.2" fill="#04070D"/>
+        <rect class="pebble-eye" x="14.5" y="13" width="2.4" height="5.6" rx="1.2" fill="#04070D"/>
+      </g>
       <defs>
         <linearGradient id="pebbleGrad" x1="4" y1="6" x2="22" y2="26" gradientUnits="userSpaceOnUse">
           <stop stop-color="#FFFFFF"/>
@@ -728,7 +726,12 @@
       `;
     }
 
+    let botX = 36;
+    let botY = 140;
+    let botAnimRaf = 0;
+
     function dockBot() {
+      if (botAnimRaf) cancelAnimationFrame(botAnimRaf);
       ghostBot.style.opacity = '0';
     }
 
@@ -740,16 +743,48 @@
         return;
       }
       ghostBot.style.opacity = '1';
-      const x = Math.max(12, Math.min(window.innerWidth - 250, r.left + r.width - 140));
-      const y = Math.max(12, Math.min(window.innerHeight - 60, r.top + r.height - 14));
-      ghostBot.style.transform = `translate(${x}px, ${y}px)`;
       ghostLabel.textContent = labelText;
-      if (doClick) {
-        const ring = document.getElementById('ghostRing');
-        ring.classList.remove('pulse');
-        void ring.offsetWidth;
-        ring.classList.add('pulse');
+
+      const x0 = botX;
+      const y0 = botY;
+      const x1 = Math.max(12, Math.min(window.innerWidth - 250, r.left + r.width - 140));
+      const y1 = Math.max(12, Math.min(window.innerHeight - 60, r.top + r.height - 14));
+      const arcHeight = 18;
+      const durationMs = 680;
+      const startTs = performance.now();
+
+      // Eye-tracking look-ahead clamped to [-2.2, 2.2] x [-1.6, 1.6]
+      const lookX = Math.max(-2.2, Math.min(2.2, (x1 - x0) * 0.015));
+      const lookY = Math.max(-1.6, Math.min(1.6, (y1 - y0) * 0.015));
+      const eyesEl = document.getElementById('pebbleEyes');
+      if (eyesEl) eyesEl.setAttribute('transform', `translate(${lookX.toFixed(2)}, ${lookY.toFixed(2)})`);
+
+      if (botAnimRaf) cancelAnimationFrame(botAnimRaf);
+      let snapped = false;
+
+      function tick(now) {
+        const raw = Math.min(1, (now - startTs) / durationMs);
+        if (doClick && !snapped && raw < 0.22) {
+          snapped = true;
+          const ring = document.getElementById('ghostRing');
+          ring.classList.remove('snapping');
+          void ring.offsetWidth;
+          ring.classList.add('snapping');
+        }
+        // 30% dwell + 70% cubic smoothstep glide with sine hop arc
+        const t = Math.max(0, Math.min(1, (raw - 0.30) / 0.70));
+        const ease = 3 * t * t - 2 * t * t * t;
+        botX = x0 + (x1 - x0) * ease;
+        botY = y0 + (y1 - y0) * ease - arcHeight * Math.sin(Math.PI * ease);
+        ghostBot.style.transform = `translate3d(${botX.toFixed(1)}px, ${botY.toFixed(1)}px, 0)`;
+
+        if (raw < 1) {
+          botAnimRaf = requestAnimationFrame(tick);
+        } else if (eyesEl) {
+          eyesEl.setAttribute('transform', 'translate(0, 0)');
+        }
       }
+      botAnimRaf = requestAnimationFrame(tick);
     }
 
     function pauseForJudge() {
