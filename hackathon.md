@@ -30,7 +30,7 @@ Enforce every gate below in strict order. Do not skip **Section 0**—no code is
 ## 1. SIGNATURE SYSTEMS & MATH CORE (ONLY WHEN ARCHETYPE `[A]` IS ACTIVE)
 
 - **Zero-Heap Precision:** Stack-allocated, fixed-point (`__int128`, `i128`, `Q16.16`), zero-allocation C++17 or Rust.
-- **Verifiable Invariants:** Formal equations (CBFs, CORDIC, OLS Beta/Alpha, fixed-point AMMs, RTA) verified by automated tests (`-Wall -Wextra -Werror`, `cargo test`, `pytest`).
+- **Verifiable Invariants & Closed-Loop Prevention:** Design risk/safety systems as closed loops that actively prevent loss on-chain/in-kernel, verify formal equations (CBFs, CORDIC, OLS Beta/Alpha, fixed-point AMMs, RTA) with automated tests (`-Wall -Wextra -Werror`, `cargo test`, `pytest`), and publish **5–8 numbered, testable Invariants** in `README.md`.
 - **Fail-Closed Integrity:** Strict bounds/staleness guards + tamper-evident SHA-256 hash chains.
 
 ## 2. AI DISCIPLINE, DEVREL LOOP & STRETCH-GOAL QUARANTINE
@@ -49,7 +49,7 @@ Enforce every gate below in strict order. Do not skip **Section 0**—no code is
 
 ## 4. REAL EXECUTION, ZERO-SLEEP HOSTING & GRACEFUL RPC FALLBACK
 
-- **Zero-Sleep Hosting Only (BAN Render Free Tier):** Never generate `render.yaml`. Always deploy to GitHub Pages, Vercel, or Cloudflare Pages/Workers.
+- **Unlimited / High-Quota Zero-Sleep Hosting Only (BAN Render Free Tier & Netlify Free Tier):** Never generate `render.yaml` and never rely on Netlify Free Tier (which pauses sites on monthly credit caps). Deploy exclusively to **GitHub Pages** (unlimited static), **Cloudflare Pages/Workers** (100k req/day), or **Vercel**.
 - **Graceful Cached-Replay Fallback:** Every external API/Devnet/Testnet RPC call must include timeout + cached-replay fallback with an honest status badge (`LIVE RPC` vs. `CACHED SNAPSHOT FALLBACK`).
 - **Real Receipt on Every Action:** Real Testnet/Devnet tx (Soroban/Anchor, Jupiter, or SPL Approve/Revoke) with explorer link + Memo/SHA-256 hash, live platform action, or downloadable verified report/PDF.
 - **Empirical Data Validation:** Benchmark formulas on real historical/live datasets rather than synthetic loops alone.

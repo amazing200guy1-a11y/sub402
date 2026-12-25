@@ -69,6 +69,14 @@ A sharp judge will ask: *"Who generates the SHA-256 receipt hash, and what stops
 2. **On-Chain Anti-Replay + Permissionless TTL Refund:** Soroban stores every used `receipt_hash` in `SettledReceipt(BytesN<32>)`, rejecting zero or replayed hashes (`ReceiptReplay`). If no valid receipt settles before `expiry_ledger`, `auto_refund()` returns 100% of funds to the subscriber with zero bridge involvement.
 3. **Production Mainnet Attestation (`ed25519_verify`):** In production, the bridge cannot self-attest—`settle_with_receipt` verifies a native **Soroban `env.crypto().ed25519_verify` signature** from the card processor's webhook key (Stripe Issuing / Marqeta) or TEE enclave directly inside the contract.
 
+### 5 Numbered, Testable Safety Invariants
+
+1. **Positive Exact-Amount Lock:** `amount > 0` in 7-decimal `i128` stroops (`cents * 100_000`), verified in `test_invalid_amount_and_ttl_rejected`.
+2. **Bounded Escrow TTL:** `0 < ttl_ledgers <= 17_280` (~24h max lock), preventing indefinite fund lockups.
+3. **Non-Zero, Single-Use Receipt Gate:** `settle_with_receipt` rejects `[0u8; 32]` and any previously settled `receipt_hash` (`ReceiptReplay`), verified in `test_zero_receipt_rejected` and `test_receipt_replay_rejected`.
+4. **Fail-Closed Burner Destruction:** Any authorized checkout transitions `ACTIVE_SINGLE_USE → BURNED_AFTER_CHARGE` immediately, blocking all subsequent recurring charges (`test: single-use burner card settles once and blocks recurring replay charges`).
+5. **Overcharge & Expiry Auto-Refund:** Any merchant mismatch, 5x overcharge, or post-expiry settlement voids the card (`VOIDED_ON_FAILURE`) and returns 100% of escrowed funds (`test_auto_refund_after_expiry`, `test_refund_on_checkout_failure`).
+
 ---
 
 ## 3-Line `curl` & TypeScript Drop-In
