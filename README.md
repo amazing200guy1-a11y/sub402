@@ -101,7 +101,7 @@ const receipt = await executeBurnerCheckout({ card, escrowId: 'esc_1', merchantI
 | --- | --- | --- |
 | **Soroban Escrow (`i128` + TTL)** | Deployed & invoked on Stellar Testnet (`CDDEL6K3...7OFG`) | Mainnet deploy + multi-token SAC allowlist |
 | **Proof-of-Receipt Anti-Replay** | On-chain `SettledReceipt(BytesN<32>)` + live TX `599bcbfd...` | Hardware-attested merchant webhook signatures |
-| **Single-Use Burner Cards** | Exact-cap, merchant-locked card burn + Stripe Test-Mode | Live Stripe Issuing / Marqeta single-use PANs |
+| **Single-Use Burner Cards** | Exact-cap, merchant-locked card burn + Stellar `x402` receipt | Live Stripe Issuing / Paystack / Marqeta single-use PANs |
 | **HTTP 402 (`x402` + `@stellar/mpp`)** | Live Netlify Functions `402`/`200` API + `8/8` automated tests | Published npm `@sub402/mpp-client` + MCP server |
 
 ---
